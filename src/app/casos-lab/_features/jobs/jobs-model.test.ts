@@ -1,0 +1,209 @@
+import { describe, expect, it } from "vitest";
+
+import {
+  findOfferBySlug,
+  jobsContentLocale,
+  normalizeOffer,
+  normalizeOffers,
+  offerSlug,
+  slugifyTitle,
+  type RawOffer,
+} from "./jobs-model";
+
+const raw: RawOffer = {
+  id: "12fce0a1-d845-4780-9267-2bd8f95fb323",
+  status: "published",
+  sort: 2,
+  date_created: "2023-11-06T12:45:19.799Z",
+  translations: [
+    {
+      languages_code: "en",
+      title: "Full Stack Analyst Programmer",
+      description: "EN",
+      requerimentsTitle: "Requirements",
+    },
+    {
+      languages_code: "es",
+      title: "Programador/a Analista Full Stack ",
+      description: "ES",
+      requerimentsTitle: "Requisitos",
+      willValueTitle: "Se valorará",
+      weOfferTitle: "¿Qué ofrecemos?",
+      salaryText: "  ",
+      note: "Escríbenos",
+    },
+  ],
+  requeriments: [
+    {
+      sort: 2,
+      requeriments_id: {
+        translations: [{ languages_code: "es", requerimentText: "Segundo" }],
+      },
+    },
+    {
+      sort: 1,
+      requeriments_id: {
+        translations: [{ languages_code: "es", requerimentText: "Primero" }],
+      },
+    },
+  ],
+  willValue: [],
+  weOffer: [
+    {
+      sort: 1,
+      weOffer_id: {
+        translations: [{ languages_code: "es", weOfferText: "Remoto" }],
+      },
+    },
+  ],
+  groups: [
+    {
+      sort: 2,
+      groups_id: {
+        id: "g2",
+        translations: [{ languages_code: "es", title: "Extras" }],
+        questions: [
+          {
+            sort: 1,
+            experienceQuestions_id: {
+              id: "q-meet",
+              name: "meet",
+              translations: [
+                {
+                  languages_code: "es",
+                  statement: "¿Cómo nos conociste?",
+                  inputType: "dropdown",
+                  dropdownItems: "Linkedin, De un amigo ,",
+                  dropdownFieldText: "Otro",
+                  dropdownOtherText: "¿Dónde?",
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+    {
+      sort: 1,
+      groups_id: {
+        id: "g1",
+        translations: [{ languages_code: "es", title: "Datos personales" }],
+        questions: [
+          {
+            sort: 2,
+            experienceQuestions_id: {
+              id: "q-cv",
+              name: "cv",
+              translations: [
+                {
+                  languages_code: "es",
+                  statement: "CV",
+                  inputType: "file",
+                  extensionsAllowed: "application/pdf,image/png",
+                  maxBytesAllowed: "12000000",
+                  required: true,
+                },
+              ],
+            },
+          },
+          {
+            sort: 1,
+            experienceQuestions_id: {
+              id: "q-portfolio",
+              name: "Portafolio",
+              translations: [
+                {
+                  languages_code: "es",
+                  statement: "Portafolio",
+                  inputType: null,
+                },
+              ],
+            },
+          },
+        ],
+      },
+    },
+  ],
+};
+
+describe("slugs", () => {
+  it("quita tildes, la marca de género y signos", () => {
+    expect(slugifyTitle("Programador/a Analista Full Stack ")).toBe(
+      "programador-analista-full-stack",
+    );
+    expect(slugifyTitle("Diseñador/a")).toBe("disenador");
+    expect(slugifyTitle("UX & UI")).toBe("ux-y-ui");
+  });
+
+  it("añade el código corto del id", () => {
+    expect(
+      offerSlug("Diseñador/a", "0f62cf70-6f96-470f-8a9b-a50ed07ae49c"),
+    ).toBe("disenador-0f62cf70");
+  });
+
+  it("encuentra la oferta por el código aunque cambie el título, y por el UUID antiguo", () => {
+    const offers = normalizeOffers([raw], "es");
+    expect(
+      findOfferBySlug(offers, "programador-analista-full-stack-12fce0a1")?.id,
+    ).toBe(raw.id);
+    expect(findOfferBySlug(offers, "otro-titulo-12fce0a1")?.id).toBe(raw.id);
+    expect(findOfferBySlug(offers, raw.id)?.id).toBe(raw.id);
+    expect(
+      findOfferBySlug(offers, "programador-analista-full-stack"),
+    ).toBeNull();
+    expect(findOfferBySlug(offers, "x-ffffffff")).toBeNull();
+  });
+});
+
+describe("idiomas", () => {
+  it("es y en tienen contenido propio; el resto cae a castellano", () => {
+    expect(jobsContentLocale("en")).toBe("en");
+    expect(jobsContentLocale("ca")).toBe("es");
+    expect(jobsContentLocale("eu")).toBe("es");
+  });
+
+  it("usa la traducción del idioma y, si falta una lista, la de castellano", () => {
+    const en = normalizeOffer(raw, "en")!;
+    expect(en.title).toBe("Full Stack Analyst Programmer");
+    expect(en.contentLocale).toBe("en");
+    expect(en.sections[0]?.items).toEqual(["Primero", "Segundo"]);
+    const gl = normalizeOffer(raw, "gl")!;
+    expect(gl.title).toBe("Programador/a Analista Full Stack");
+    expect(gl.contentLocale).toBe("es");
+  });
+});
+
+describe("normalización", () => {
+  const offer = normalizeOffer(raw, "es")!;
+
+  it("ordena listas y grupos por `sort` y omite las listas vacías", () => {
+    expect(offer.sections.map((section) => section.key)).toEqual([
+      "requirements",
+      "weOffer",
+    ]);
+    expect(offer.groups.map((group) => group.id)).toEqual(["g1", "g2"]);
+    expect(offer.groups[0]!.questions.map((question) => question.id)).toEqual([
+      "q-portfolio",
+      "q-cv",
+    ]);
+  });
+
+  it("trata como texto las preguntas sin tipo y parsea archivos y desplegables", () => {
+    const [portfolio, cv] = offer.groups[0]!.questions;
+    expect(portfolio!.type).toBe("text");
+    expect(cv!.accept).toEqual(["application/pdf", "image/png"]);
+    expect(cv!.maxBytes).toBe(12_000_000);
+    const meet = offer.groups[1]!.questions[0]!;
+    expect(meet.options).toEqual(["Linkedin", "De un amigo"]);
+    expect(meet.otherOption).toBe("Otro");
+  });
+
+  it("limpia textos vacíos", () => {
+    expect(offer.salaryText).toBeNull();
+    expect(offer.note).toBe("Escríbenos");
+  });
+
+  it("solo publica las ofertas `published`", () => {
+    expect(normalizeOffers([{ ...raw, status: "draft" }], "es")).toEqual([]);
+  });
+});

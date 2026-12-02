@@ -7,6 +7,13 @@ import {
   parseEmailSignaturesDirection,
   type EmailSignaturesDirection,
 } from "../_features/email-signatures/email-signatures-directions";
+import { JobsLab, type JobsLabData } from "../_features/jobs/jobs-lab";
+import {
+  jobsDirections,
+  parseJobsDirection,
+  type JobsDirection,
+  type JobsLabLocale,
+} from "../_features/jobs/jobs-directions";
 import { ArticleLab } from "../_features/article/article-lab";
 import {
   articleDirections,
@@ -124,6 +131,7 @@ type Lab =
   | "blog-images"
   | "blog-cards"
   | "email-signatures"
+  | "jobs"
   | "team-sol6-1";
 
 function scrollToPreview(lab: Lab, behavior: ScrollBehavior = "instant") {
@@ -172,6 +180,10 @@ export function SuccessCasesLab({
   initialBlogPageDirection = "base",
   initialArticleDirection = "reference",
   initialEmailSignaturesDirection = "night",
+  initialJobsDirection = "index",
+  initialJobsOffer,
+  initialJobsLocale = "es",
+  jobsData,
   blogPosts,
   blogPagePosts,
   blogPageTags,
@@ -197,6 +209,10 @@ export function SuccessCasesLab({
   initialBlogPageDirection?: BlogPageDirection;
   initialArticleDirection?: ArticleDirection;
   initialEmailSignaturesDirection?: EmailSignaturesDirection;
+  initialJobsDirection?: JobsDirection;
+  initialJobsOffer?: string;
+  initialJobsLocale?: JobsLabLocale;
+  jobsData?: JobsLabData;
   blogPosts: BlogPost[];
   blogPagePosts: BlogPost[];
   blogPageTags: BlogTag[];
@@ -209,6 +225,7 @@ export function SuccessCasesLab({
   const [emailSignaturesDirection, setEmailSignaturesDirection] = useState(
     initialEmailSignaturesDirection,
   );
+  const [jobsDirection, setJobsDirection] = useState(initialJobsDirection);
   const [blogPageDirection, setBlogPageDirection] = useState(
     initialBlogPageDirection,
   );
@@ -265,6 +282,7 @@ export function SuccessCasesLab({
     "blog-page": blogPageDirection,
     article: articleDirection,
     "email-signatures": emailSignaturesDirection,
+    jobs: jobsDirection,
   }[lab];
   const availableDirections = {
     platform: platformDirections,
@@ -282,6 +300,7 @@ export function SuccessCasesLab({
     "blog-page": blogPageDirections,
     article: articleDirections,
     "email-signatures": emailSignaturesDirections,
+    jobs: jobsDirections,
   }[lab];
 
   useEffect(() => {
@@ -367,6 +386,7 @@ export function SuccessCasesLab({
       setBlogPageDirection(
         parseBlogPageDirection(params.get("blogPageVariant")),
       );
+      setJobsDirection(parseJobsDirection(params.get("jobsVariant")));
       setBlogImagesDirection(
         parseBlogImagesDirection(params.get("blogImagesVariant")),
       );
@@ -402,7 +422,9 @@ export function SuccessCasesLab({
                                   ? "article"
                                   : requestedLab === "email-signatures"
                                     ? "email-signatures"
-                                    : "cases",
+                                    : requestedLab === "jobs"
+                                      ? "jobs"
+                                      : "cases",
       );
       setProductDirection(
         productDirections.find(
@@ -461,7 +483,13 @@ export function SuccessCasesLab({
     url.searchParams.set("blogPageVariant", blogPageDirection);
     url.searchParams.set("articleVariant", articleDirection);
     url.searchParams.set("emailSignaturesVariant", emailSignaturesDirection);
+    url.searchParams.set("jobsVariant", jobsDirection);
     url.hash = `${next}-preview`;
+    // Las ofertas se leen de Directus en el servidor: si no vinieron, se recarga.
+    if (next === "jobs" && !jobsData) {
+      window.location.assign(url);
+      return;
+    }
     window.history.pushState(null, "", url);
     window.requestAnimationFrame(() => {
       scrollToPreview(next);
@@ -586,6 +614,19 @@ export function SuccessCasesLab({
         window.requestAnimationFrame(() => scrollToPreview("email-signatures"));
         break;
       }
+      case "jobs": {
+        const next = parseJobsDirection(id);
+        if (next === jobsDirection) return;
+        setJobsDirection(next);
+        const url = new URL(window.location.href);
+        url.searchParams.set("jobsVariant", next);
+        url.searchParams.delete("jobsOffer");
+        url.hash = "jobs-preview";
+        window.history.pushState(null, "", url);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+        window.requestAnimationFrame(() => scrollToPreview("jobs"));
+        break;
+      }
       case "article": {
         const next = parseArticleDirection(id);
         if (next === articleDirection) return;
@@ -667,6 +708,7 @@ export function SuccessCasesLab({
       {lab !== "blog-page" &&
         lab !== "article" &&
         lab !== "email-signatures" &&
+        lab !== "jobs" &&
         (lab !== "cases" || context) && <HomeMotionBackground />}
       <header
         ref={header}
@@ -717,7 +759,9 @@ export function SuccessCasesLab({
                                           ? "Article"
                                           : lab === "email-signatures"
                                             ? "Firmas de correo"
-                                            : "Producto"}
+                                            : lab === "jobs"
+                                              ? "Empleo"
+                                              : "Producto"}
               </p>
             </div>
           </div>
@@ -743,6 +787,7 @@ export function SuccessCasesLab({
               <option value="blog-page">Página de blog</option>
               <option value="article">Article</option>
               <option value="email-signatures">Firmas de correo</option>
+              <option value="jobs">Empleo</option>
             </select>
           </label>
           <div
@@ -786,7 +831,8 @@ export function SuccessCasesLab({
               lab !== "platform-claude" &&
               lab !== "blog-page" &&
               lab !== "article" &&
-              lab !== "email-signatures" && (
+              lab !== "email-signatures" &&
+              lab !== "jobs" && (
                 <>
                   <button
                     type="button"
@@ -828,6 +874,15 @@ export function SuccessCasesLab({
         <PlatformClaudeLab direction={platformClaudeDirection} />
       ) : lab === "email-signatures" ? (
         <EmailSignaturesLab direction={emailSignaturesDirection} />
+      ) : lab === "jobs" ? (
+        <JobsLab
+          direction={jobsDirection}
+          data={
+            jobsData ?? { status: "unavailable", offers: { es: [], en: [] } }
+          }
+          initialOffer={initialJobsOffer}
+          initialLocale={initialJobsLocale}
+        />
       ) : lab === "article" ? (
         <ArticleLab
           post={articlePost}
