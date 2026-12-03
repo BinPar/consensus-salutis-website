@@ -11,6 +11,7 @@ import common from "./common.json";
 import contact from "./contact.json";
 import features from "./features.json";
 import home from "./home.json";
+import jobs from "./jobs.json";
 import layout from "./layout.json";
 import legal from "./legal.json";
 import platform from "./platform.json";
@@ -37,6 +38,7 @@ const messages = {
   team,
   contact,
   blog,
+  jobs,
   legal,
 } satisfies Messages;
 

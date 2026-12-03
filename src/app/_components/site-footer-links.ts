@@ -29,7 +29,14 @@ export function useNavItems(): NavigationItem[] {
         { href: "/plataforma/funcionalidades", label: t("features") },
       ],
     },
-    { href: "/equipo", label: t("team") },
+    {
+      href: "/equipo",
+      label: t("team"),
+      children: [
+        { href: "/equipo", label: t("teamOverview") },
+        { href: "/empleo", label: t("jobs") },
+      ],
+    },
     { href: "/blog", label: t("blog") },
     { href: "/contacto", label: t("contact") },
   ];

@@ -21,6 +21,13 @@ import { parseArticleDirection } from "./_features/article/article-directions";
 import { parseEmailSignaturesDirection } from "./_features/email-signatures/email-signatures-directions";
 import { parsePlatformDirection } from "./_features/platform/platform-directions";
 import { parsePlatformClaudeDirection } from "./_features/platform-claude/platform-claude-directions";
+import {
+  parseJobsDirection,
+  parseJobsLocale,
+} from "./_features/jobs/jobs-directions";
+import { readPublishedOffers } from "./_features/jobs/jobs-directus";
+import type { JobsLabData } from "./_features/jobs/jobs-lab";
+import { normalizeOffers } from "./_features/jobs/jobs-model";
 
 export const metadata: Metadata = {
   title: "Laboratorio visual",
@@ -50,6 +57,9 @@ export default async function CasesLabPage({
     blogPageVariant?: string;
     articleVariant?: string;
     emailSignaturesVariant?: string;
+    jobsVariant?: string;
+    jobsOffer?: string;
+    jobsLang?: string;
   }>;
 }) {
   if (process.env.NODE_ENV !== "development") notFound();
@@ -73,7 +83,24 @@ export default async function CasesLabPage({
     blogPageVariant,
     articleVariant,
     emailSignaturesVariant,
+    jobsVariant,
+    jobsOffer,
+    jobsLang,
   } = await searchParams;
+  /* Empleo: ofertas reales de Directus, solo lectura y solo si se abre esa propuesta. */
+  let jobsData: JobsLabData | undefined;
+  if (lab === "jobs") {
+    const source = await readPublishedOffers();
+    jobsData = source.ok
+      ? {
+          status: "ok",
+          offers: {
+            es: normalizeOffers(source.offers, "es"),
+            en: normalizeOffers(source.offers, "en"),
+          },
+        }
+      : { status: source.reason, offers: { es: [], en: [] } };
+  }
   const direction = caseDirections.find((item) => item.id === variant)?.id;
   const blogPosts = await localizeBlogPosts(
     getBlogPosts(routing.defaultLocale),
@@ -87,7 +114,7 @@ export default async function CasesLabPage({
   let articleBody: ReactNode = null;
   if (articlePost) {
     const { default: PostBody } = (await import(
-      `../../content/blog/${articlePost.slug}.mdx`
+      `../../content/blog/${routing.defaultLocale}/${articlePost.slug}.mdx`
     )) as { default: ComponentType };
     articleBody = <PostBody />;
   }
@@ -144,7 +171,9 @@ export default async function CasesLabPage({
                                   ? "article"
                                   : lab === "email-signatures"
                                     ? "email-signatures"
-                                    : "cases"
+                                    : lab === "jobs"
+                                      ? "jobs"
+                                      : "cases"
       }
       initialProductDirection={
         productDirections.find((item) => item.id === productVariant)?.id ??
@@ -174,6 +203,10 @@ export default async function CasesLabPage({
       initialTeamSol61Member={teamSol61State.member}
       initialBlogImagesDirection={parseBlogImagesDirection(blogImagesVariant)}
       initialBlogCardsDirection={parseBlogCardsDirection(blogCardsVariant)}
+      initialJobsDirection={parseJobsDirection(jobsVariant)}
+      initialJobsOffer={jobsOffer}
+      initialJobsLocale={parseJobsLocale(jobsLang)}
+      jobsData={jobsData}
     />
   );
 }

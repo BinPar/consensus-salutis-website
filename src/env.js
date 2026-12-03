@@ -63,6 +63,16 @@ export const env = createEnv({
      * la cuenta proveedora.
      */
     AWS_MP_RESOLVE_ENDPOINT: z.string().url().optional(),
+    /**
+     * Backoffice de empleo (Directus de la web antigua): de aquí salen las
+     * ofertas de `/empleo` y aquí se guardan las candidaturas. Opcionales: sin
+     * ellas el listado muestra el estado vacío con el correo de talento y el
+     * resto de la web no se entera.
+     */
+    DIRECTUS_URL: z.string().url().optional(),
+    DIRECTUS_TOKEN: z.string().optional(),
+    /** Webhook de Discord que avisa de cada candidatura. Sin él, no se avisa. */
+    DISCORD_JOBS_WEBHOOK_URL: z.string().url().optional(),
   },
 
   /**
@@ -135,6 +145,9 @@ export const env = createEnv({
     AWS_ROLE_ARN: process.env.AWS_ROLE_ARN,
     AWS_REGION: process.env.AWS_REGION,
     AWS_MP_RESOLVE_ENDPOINT: process.env.AWS_MP_RESOLVE_ENDPOINT,
+    DIRECTUS_URL: process.env.DIRECTUS_URL,
+    DIRECTUS_TOKEN: process.env.DIRECTUS_TOKEN,
+    DISCORD_JOBS_WEBHOOK_URL: process.env.DISCORD_JOBS_WEBHOOK_URL,
     NEXT_PUBLIC_CONVEX_SITE_URL: process.env.NEXT_PUBLIC_CONVEX_SITE_URL,
     NEXT_PUBLIC_PLATFORM_SIGN_IN_URL:
       process.env.NEXT_PUBLIC_PLATFORM_SIGN_IN_URL,

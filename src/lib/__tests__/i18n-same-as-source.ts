@@ -54,6 +54,9 @@ const SAME_IN_ENGLISH = new Set<string>([
   "Preferències de resposta",
   "Encara no hi ha preferències desades.",
   "Mostra i edita les preferències",
+  /* Empleo: palabras que se escriben igual. */
+  "Extras",
+  "Personal",
 ]);
 
 /*
@@ -140,6 +143,12 @@ const SAME_IN_CATALAN = new Set<string>([
   "Response preferences",
   "No preferences saved yet.",
   "View and edit preferences",
+  /* Empleo: palabras que se escriben igual. */
+  "Oferta destacada",
+  "carrusel",
+  "Publicada",
+  "Personal",
+  "Anterior",
 ]);
 
 /* Lo mismo para el gallego, todavía más cercano al castellano. */
@@ -243,6 +252,7 @@ const SAME_IN_GALICIAN = new Set<string>([
   "Enviar valoración",
   "Equipo",
   "Equipo de BinPar",
+  "Equipo de talento de BinPar",
   "Esquema 1",
   "Esquemas clínicos",
   "Estado:",
@@ -356,6 +366,7 @@ const SAME_IN_GALICIAN = new Set<string>([
   "Sitio web",
   "Solicitar reunión",
   "Tabaquismo",
+  "Talento",
   "Temas",
   "Texto de preferencias",
   "Texto verificado",
@@ -386,6 +397,21 @@ const SAME_IN_GALICIAN = new Set<string>([
   "Área Sanitaria Norte",
   "Área Sanitaria Norte · 2026",
   "Última entrada",
+  /* Empleo: palabras que se escriben igual. */
+  "carrusel",
+  "Ver menos",
+  "Publicada",
+  "Actualizada",
+  "Escríbenos a",
+  "{types} · Máximo {size}",
+  "Información profesional",
+  "Extras",
+  "Profesional",
+  "Experiencia",
+  "Anterior",
+  "Paso {current} de {total}",
+  "completo",
+  "Candidatura recibida",
 ]);
 
 /*

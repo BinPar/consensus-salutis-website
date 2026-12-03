@@ -30,6 +30,22 @@ const config = {
       "./public/logos/binpar-brand/binpar-logo-dark.svg",
     ],
   },
+  /*
+    URL de empleo de la web antigua (`/jobs`, `/jobs/<uuid>`). La oferta acepta
+    el UUID completo y redirige a su slug actual.
+  */
+  async redirects() {
+    return [
+      { source: "/jobs", destination: "/empleo", statusCode: 301 },
+      { source: "/jobs/:id", destination: "/empleo/:id", statusCode: 301 },
+      { source: "/en/jobs", destination: "/en/careers", statusCode: 301 },
+      {
+        source: "/en/jobs/:id",
+        destination: "/en/careers/:id",
+        statusCode: 301,
+      },
+    ];
+  },
   experimental: {
     /*
       El sitio no tiene un layout raíz único (cada idioma pone su `<html lang>`),

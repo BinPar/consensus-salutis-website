@@ -34,6 +34,56 @@
   font-family: var(--font-sora), "Sora", ui-sans-serif, system-ui, sans-serif;
 }
 
+/*
+  Barras de scroll de toda la web: finas, en primary y siempre visibles. macOS
+  oculta la barra hasta que haces scroll; con los pseudoelementos
+  `::-webkit-scrollbar` Chrome y Safari la pintan fija. Firefox no los admite y
+  usa `scrollbar-color` (Chrome ignora los pseudoelementos si ve `scrollbar-color`,
+  de ahí el `@supports`). Va en `base`, así que las utilidades que ocultan una
+  barra concreta (`[&::-webkit-scrollbar]:hidden`, `scrollbar-width:none`) siguen ganando.
+*/
+@layer base {
+  * {
+    &::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    &::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    &::-webkit-scrollbar-thumb {
+      border-radius: 9999px;
+      background: color-mix(
+        in srgb,
+        var(--color-primary-light),
+        transparent 55%
+      );
+    }
+    &::-webkit-scrollbar-thumb:hover {
+      background: var(--color-primary-light);
+    }
+    @variant dark {
+      &::-webkit-scrollbar-thumb {
+        background: color-mix(
+          in srgb,
+          var(--color-primary-dark),
+          transparent 55%
+        );
+      }
+      &::-webkit-scrollbar-thumb:hover {
+        background: var(--color-primary-dark);
+      }
+    }
+    @supports not selector(::-webkit-scrollbar) {
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-primary-light) transparent;
+      @variant dark {
+        scrollbar-color: var(--color-primary-dark) transparent;
+      }
+    }
+  }
+}
+
 @layer utilities {
   /*
     El arco de bloques del panel de la entrevista.

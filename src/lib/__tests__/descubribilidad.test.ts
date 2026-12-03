@@ -47,7 +47,7 @@ beforeAll(async () => {
   const rssModule = await import("~/app/blog/rss.xml/route");
   const blogModule = await import("~/lib/blog");
 
-  sitemapEntries = sitemapModule.default();
+  sitemapEntries = await sitemapModule.default();
   privatePrefixes = sitemapModule.PRIVATE_PATH_PREFIXES;
   publicRoutes = sitemapModule.PUBLIC_ROUTES;
   robotsTxt = robotsModule.default();

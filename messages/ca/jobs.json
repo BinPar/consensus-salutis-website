@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "title": "Treball",
+    "description": "Ofertes de feina obertes a BinPar. Treballa amb nosaltres en tecnologia per a professionals sanitaris i intel·ligència artificial aplicada a la medicina.",
+    "offerNotFound": "Oferta no trobada"
+  },
+  "hero": {
+    "eyebrow": "Equip de BinPar · Treball",
+    "title": "Treballa",
+    "titleAccent": "amb nosaltres.",
+    "lede": "El coneixement té valor quan arriba a qui el necessita. Si vols ajudar-nos a fer-lo arribar, aquestes són les nostres ofertes obertes.",
+    "featured": "Oferta destacada",
+    "carousel": "carrusel"
+  },
+  "why": {
+    "eyebrow": "Per què BinPar",
+    "title": "Un bon lloc",
+    "titleAccent": "per créixer.",
+    "lede": "Fa més de quinze anys que creem tecnologia per a professionals sanitaris. Treballem amb les eines més actuals i amb intel·ligència artificial aplicada a la medicina, en un equip divers que combina la feina en remot i híbrida, a la nostra oficina de Madrid."
+  },
+  "list": {
+    "eyebrow": "Ofertes obertes",
+    "label": "Ofertes de feina",
+    "count": "{count, plural, one {# oferta oberta} other {# ofertes obertes}}",
+    "number": "Núm. {number}",
+    "view": "Veure l'oferta",
+    "more": "Veure'n més",
+    "less": "Veure'n menys",
+    "emptyTitle": "Ara no hi ha ofertes obertes.",
+    "emptyBody": "Si vols que et tinguem en compte per a propers processos, escriu-nos a",
+    "unavailableTitle": "No hem pogut carregar les ofertes.",
+    "unavailableBody": "Torna-ho a provar d'aquí a uns minuts o escriu-nos a"
+  },
+  "offer": {
+    "back": "Tornar a les ofertes",
+    "details": "Dades de l'oferta",
+    "published": "Publicada",
+    "updated": "Actualitzada",
+    "apply": "Inscriure'm a l'oferta",
+    "questions": "Dubtes sobre l'oferta?",
+    "writeUs": "Escriu-nos a",
+    "fallbackNotice": "Aquesta oferta només està disponible en castellà."
+  },
+  "form": {
+    "title": "Inscriu-te a l'oferta",
+    "lede": "Omple les teves dades i adjunta el teu CV. Els camps amb * són obligatoris.",
+    "required": "obligatori",
+    "other": "Escriu la teva resposta",
+    "select": "Selecciona una opció",
+    "fileDrop": "Arrossega el fitxer aquí o",
+    "fileChoose": "selecciona'l",
+    "fileReplace": "Canviar el fitxer",
+    "fileRemove": "Treure el fitxer",
+    "fileHint": "{types} · Màxim {size}",
+    "privacy": "He llegit la <link>política de privadesa</link> i accepto que BinPar tracti les meves dades per gestionar aquesta candidatura.",
+    "privacyHelp": "Guardem la teva candidatura per a aquest procés de selecció. Pots demanar que l'esborrem en qualsevol moment escrivint a {email}.",
+    "honeypot": "Deixa aquest camp buit",
+    "submit": "Enviar la candidatura",
+    "submitting": "S'està enviant…",
+    "steps": {
+      "personal": "Dades personals",
+      "professional": "Informació professional",
+      "experience": "La teva experiència",
+      "extras": "Extres"
+    },
+    "stepLabels": {
+      "personal": "Personal",
+      "professional": "Professional",
+      "experience": "Experiència",
+      "extras": "Extres"
+    },
+    "next": "Següent",
+    "previous": "Anterior",
+    "step": "Pas {current} de {total}",
+    "goToStep": "Anar a «{title}»",
+    "stepComplete": "complet",
+    "stepPending": "amb camps pendents",
+    "unavailable": "No hem pogut enviar la teva candidatura. Torna-ho a provar d'aquí a uns minuts.",
+    "tooMany": "Avui ja hem rebut diverses candidatures amb aquest correu. Si vols afegir-hi alguna cosa, escriu-nos a {email}.",
+    "offerNotFound": "Aquesta oferta ja no està publicada.",
+    "fileTooLarge": "El fitxer pesa massa per enviar-lo. Prova amb un de més lleuger.",
+    "fileInvalid": "El fitxer no és del tipus que indica el seu nom. Torna'l a exportar i adjunta'l de nou."
+  },
+  "success": {
+    "eyebrow": "Candidatura rebuda",
+    "title": "Gràcies.",
+    "titleNamed": "Gràcies, {name}.",
+    "body": "Hem rebut la teva candidatura per a {vacancy}. T'enviem un correu de confirmació i, si el teu perfil encaixa, t'escriurem per al pas següent.",
+    "spamHint": "Si no veus el nostre correu en uns minuts, mira a la carpeta de correu brossa.",
+    "again": "Tornar a l'oferta"
+  },
+  "email": {
+    "subject": "Gràcies per interessar-te per nosaltres",
+    "preheader": "Hem rebut la teva candidatura per a {vacancy}.",
+    "eyebrow": "Candidatura rebuda",
+    "titleLead": "Gràcies,",
+    "received": "Hem rebut la teva candidatura. El teu CV ens ha arribat bé i el revisarem amb calma.",
+    "offerLabel": "La teva candidatura",
+    "offerCta": "Veure l'oferta",
+    "teamEyebrow": "Talent",
+    "teamName": "Equip de talent de BinPar",
+    "timing": "Llegim cada candidatura amb atenció, així que la resposta pot trigar uns dies. T'escriurem per explicar-te com continua el procés.",
+    "questions": "Si tens qualsevol dubte, escriu-nos a {email}."
+  }
+}

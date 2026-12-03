@@ -68,6 +68,21 @@ export const routing = defineRouting({
       gl: "/aviso-legal",
       eu: "/lege-oharra",
     },
+    "/empleo": {
+      es: "/empleo",
+      en: "/careers",
+      ca: "/treball",
+      gl: "/emprego",
+      eu: "/enplegua",
+    },
+    /* El slug de cada oferta sale del título en el idioma de su contenido. */
+    "/empleo/[slug]": {
+      es: "/empleo/[slug]",
+      en: "/careers/[slug]",
+      ca: "/treball/[slug]",
+      gl: "/emprego/[slug]",
+      eu: "/enplegua/[slug]",
+    },
     "/cookies": "/cookies",
     "/blog": "/blog",
     /* Los slugs de cada post y cada etiqueta ya están en su idioma. */
