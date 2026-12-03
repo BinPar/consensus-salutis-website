@@ -717,12 +717,12 @@ function OfferCard({
 }) {
   const copy = jobsCopy(locale);
   const Title = featured ? "h2" : "h3";
-  /* La destacada no es un enlace entero: se abre desde el botón de la esquina. */
-  const Root = featured ? "div" : "a";
+  const description = useClampedText(!featured);
+  /* La ficha entera abre la oferta con un enlace extendido desde el título (su ::after cubre la ficha),
+     para que «Ver más» pueda ser un botón propio encima. La destacada se abre desde su botón. */
   return (
-    <Root
-      {...(featured ? {} : { href, onClick })}
-      className={`${featured ? "" : "group"} shadow-big-blocks focus-visible:outline-primary-light dark:focus-visible:outline-primary-dark dark:border-primary-dark/15 relative isolate flex w-full flex-col overflow-hidden rounded-3xl border border-cyan-800/15 bg-white/80 backdrop-blur-sm transition-[translate] duration-300 ease-out focus-visible:outline-2 focus-visible:outline-offset-4 motion-reduce:translate-none! motion-reduce:transition-none dark:bg-[#06111f] ${featured ? "min-h-[308px] justify-center p-7 sm:px-8" : "p-6 hover:-translate-y-1.5 focus-visible:-translate-y-1.5"}`}
+    <div
+      className={`${featured ? "" : "group has-[a:focus-visible]:-translate-y-1.5 has-[a:focus-visible]:outline-2"} shadow-big-blocks outline-primary-light dark:outline-primary-dark dark:border-primary-dark/15 relative isolate flex w-full flex-col overflow-hidden rounded-3xl border border-cyan-800/15 bg-white/80 outline-offset-4 backdrop-blur-sm transition-[translate] duration-300 ease-out motion-reduce:translate-none! motion-reduce:transition-none dark:bg-[#06111f] ${featured ? "min-h-[308px] justify-center p-7 sm:px-8" : "p-6 hover:-translate-y-1.5"}`}
     >
       {featured ? (
         <>
@@ -744,13 +744,37 @@ function OfferCard({
       <Title
         className={`font-display text-navy group-hover:text-primary-light dark:group-hover:text-primary-dark mt-3 leading-[1.35] font-semibold tracking-tight transition-colors dark:text-slate-50 ${featured ? "text-xl" : "text-lg"}`}
       >
-        {offer.title}
+        {featured ? (
+          offer.title
+        ) : (
+          <a
+            href={href}
+            onClick={onClick}
+            className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none"
+          >
+            {offer.title}
+          </a>
+        )}
       </Title>
       <span
-        className={`font-body mt-2 text-[13px] leading-5.5 text-slate-600 dark:text-slate-400 ${featured ? "line-clamp-3" : "block"}`}
+        ref={description.ref}
+        id={featured ? undefined : `${offer.id}-description`}
+        className={`font-body mt-2 text-[13px] leading-5.5 text-slate-600 dark:text-slate-400 ${featured ? "line-clamp-3" : `block ${description.open ? "" : "max-sm:line-clamp-4"}`}`}
       >
         {offer.description}
       </span>
+      {/* En móvil la descripción se recorta a 4 líneas; en escritorio se ve entera. */}
+      {!featured && description.clamped ? (
+        <button
+          type="button"
+          aria-expanded={description.open}
+          aria-controls={`${offer.id}-description`}
+          onClick={description.toggle}
+          className={`${jobsTextLink} relative z-10 mt-2 self-start text-[13px] sm:hidden`}
+        >
+          {description.open ? copy.list.less : copy.list.more}
+        </button>
+      ) : null}
       {featured ? (
         <a
           href={href}
@@ -796,11 +820,30 @@ function OfferCard({
           </span>
         </span>
       )}
-    </Root>
+    </div>
   );
 }
 
 /** Filas del listado del blog (`blog-article-list.tsx`). */
+/** Descripción recortable en móvil: sabe si el texto se corta para mostrar «Ver más» solo cuando hace falta. */
+function useClampedText(enabled: boolean) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [open, setOpen] = useState(false);
+  const [clamped, setClamped] = useState(false);
+  useEffect(() => {
+    const element = ref.current;
+    if (!enabled || !element) return;
+    const check = () => {
+      if (!open) setClamped(element.scrollHeight > element.clientHeight + 1);
+    };
+    check();
+    const observer = new ResizeObserver(check);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [enabled, open]);
+  return { ref, open, clamped, toggle: () => setOpen((value) => !value) };
+}
+
 function OfferRows({
   offers,
   locale,

@@ -67,6 +67,8 @@ const es = {
     count: (count: number) =>
       count === 1 ? "1 oferta abierta" : `${count} ofertas abiertas`,
     view: "Ver oferta",
+    more: "Ver más",
+    less: "Ver menos",
     emptyTitle: "Ahora no hay ofertas abiertas.",
     emptyBody:
       "Si quieres que te tengamos en cuenta para próximos procesos, escríbenos a",
@@ -86,6 +88,7 @@ const es = {
     apply: "Inscribirme en la oferta",
     onThisPage: "En esta oferta",
     questions: "¿Dudas sobre la oferta?",
+    writeUs: "Escríbenos a",
     application: "Candidatura",
     fallbackNotice: "Esta oferta solo está disponible en castellano.",
   },
@@ -109,11 +112,25 @@ const es = {
     honeypot: "Deja este campo vacío",
     submit: "Enviar candidatura",
     submitting: "Enviando…",
+    steps: {
+      personal: "Datos personales",
+      professional: "Información profesional",
+      experience: "Tu experiencia",
+      extras: "Extras",
+    },
+    stepLabels: {
+      personal: "Personal",
+      professional: "Profesional",
+      experience: "Experiencia",
+      extras: "Extras",
+    },
     next: "Siguiente",
     previous: "Anterior",
     step: (current: number, total: number) =>
       `Paso ${String(current).padStart(2, "0")} de ${String(total).padStart(2, "0")}`,
-    goToStep: (title: string) => `Volver a «${title}»`,
+    goToStep: (title: string) => `Ir a «${title}»`,
+    stepComplete: "completo",
+    stepPending: "con campos pendientes",
     summary: (count: number) =>
       count === 1
         ? "Revisa 1 campo antes de seguir:"
@@ -207,6 +224,8 @@ const en: JobsCopy = {
     count: (count: number) =>
       count === 1 ? "1 open position" : `${count} open positions`,
     view: "View position",
+    more: "Read more",
+    less: "Read less",
     emptyTitle: "There are no open positions right now.",
     emptyBody:
       "If you'd like us to keep you in mind for future openings, write to",
@@ -226,6 +245,7 @@ const en: JobsCopy = {
     apply: "Apply for this position",
     onThisPage: "In this position",
     questions: "Questions about the position?",
+    writeUs: "Write to us at",
     application: "Application",
     fallbackNotice: "This position is only available in Spanish.",
   },
@@ -249,11 +269,25 @@ const en: JobsCopy = {
     honeypot: "Leave this field empty",
     submit: "Send application",
     submitting: "Sending…",
+    steps: {
+      personal: "Personal details",
+      professional: "Professional information",
+      experience: "Your experience",
+      extras: "Extras",
+    },
+    stepLabels: {
+      personal: "Personal",
+      professional: "Professional",
+      experience: "Experience",
+      extras: "Extras",
+    },
     next: "Next",
     previous: "Back",
     step: (current: number, total: number) =>
       `Step ${String(current).padStart(2, "0")} of ${String(total).padStart(2, "0")}`,
-    goToStep: (title: string) => `Back to “${title}”`,
+    goToStep: (title: string) => `Go to “${title}”`,
+    stepComplete: "complete",
+    stepPending: "has missing fields",
     summary: (count: number) =>
       count === 1
         ? "Check 1 field before continuing:"

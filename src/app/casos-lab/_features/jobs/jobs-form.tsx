@@ -16,7 +16,7 @@ import {
 } from "./jobs-actions";
 import { jobsCopy } from "./jobs-copy";
 import { JobsFileField } from "./jobs-file-field";
-import type { JobOffer, JobQuestion } from "./jobs-model";
+import { wizardSteps, type JobOffer, type JobQuestion } from "./jobs-model";
 import {
   fileMimeType,
   formatBytes,
@@ -58,6 +58,25 @@ const isWide = (question: JobQuestion) =>
   question.type === "dropdown" ||
   (question.type === "text" && (question.max ?? 0) > 200);
 
+/**
+ * Preguntas a ancho completo: las anchas y las que quedarían solas en su fila
+ * (antes de una ancha o al final del paso), para no dejar media fila vacía.
+ */
+function fullWidthIds(questions: JobQuestion[]) {
+  const ids = new Set<string>();
+  let column = 0;
+  questions.forEach((question, index) => {
+    const next = questions[index + 1];
+    if (isWide(question) || (column === 0 && (!next || isWide(next)))) {
+      ids.add(question.id);
+      column = 0;
+    } else {
+      column = column === 0 ? 1 : 0;
+    }
+  });
+  return ids;
+}
+
 type Status = "idle" | "submitting" | "success";
 
 export function JobsApplicationForm({
@@ -76,14 +95,21 @@ export function JobsApplicationForm({
   const [website, setWebsite] = useState("");
   const [errors, setErrors] = useState<JobFieldErrors>({});
   const [attempted, setAttempted] = useState(false);
+  /* Pasos que el candidato intentó cerrar con algo pendiente: se marcan en rojo hasta completarlos. */
+  const [failedSteps, setFailedSteps] = useState<number[]>([]);
   const [formError, setFormError] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>("idle");
   const [step, setStep] = useState(0);
   const formRef = useRef<HTMLFormElement>(null);
+  const stepBodyRef = useRef<HTMLDivElement>(null);
   const [preview, setPreview] = useState<JobApplicationPreview | null>(null);
   const [, startTransition] = useTransition();
   const busy = status === "submitting";
-  const groups = offer.groups;
+  const groups = wizardSteps(
+    offer.groups,
+    copy.form.steps,
+    copy.form.stepLabels,
+  );
   const total = groups.length;
   const isLast = step >= total - 1;
   const group = groups[Math.min(step, total - 1)];
@@ -112,7 +138,12 @@ export function JobsApplicationForm({
     setAttempted(false);
     setFormError(null);
     window.requestAnimationFrame(() => {
-      formRef.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+      stepBodyRef.current?.scrollTo({ top: 0 });
+      /* Fijo en escritorio, el formulario ya está a la vista: la página no se mueve.
+         Solo se sube hasta él cuando su inicio ha quedado por encima (móvil). */
+      const form = formRef.current;
+      if (form && form.getBoundingClientRect().top < 0)
+        form.scrollIntoView({ block: "start", behavior: "smooth" });
       const first = formRef.current?.querySelector<HTMLElement>(
         "[data-step-field] input, [data-step-field] button",
       );
@@ -165,12 +196,19 @@ export function JobsApplicationForm({
     });
   };
 
+  /* Un paso está completo cuando sus campos pasan la validación, se haya visitado o no. */
+  const currentErrors = validateApplication(offer, snapshot(), locale);
+  const completeSteps = groups.map(
+    (_, index) => Object.keys(onlyStep(currentErrors, index)).length === 0,
+  );
+
   const focusField = (key: string) => {
     const element = document.getElementById(
       key === PRIVACY_FIELD ? `${formId}-privacy` : key,
     );
-    element?.focus();
-    element?.scrollIntoView({ block: "center" });
+    element?.focus({ preventScroll: true });
+    /* «nearest» desplaza lo justo: la zona de preguntas y, solo si hace falta, la página. */
+    element?.scrollIntoView({ block: "nearest" });
   };
 
   /* Sin caja de resumen: el foco va al primer campo con error y cada aviso se borra al corregirlo. */
@@ -189,6 +227,13 @@ export function JobsApplicationForm({
     const found = onlyStep(all, step);
     setErrors(found);
     if (Object.keys(found).length > 0) {
+      /* Al enviar se marcan todos los pasos pendientes; al avanzar, solo el actual. */
+      const pendingSteps = isLast
+        ? groups
+            .map((_, index) => index)
+            .filter((index) => Object.keys(onlyStep(all, index)).length > 0)
+        : [step];
+      setFailedSteps((current) => [...new Set([...current, ...pendingSteps])]);
       focusFirst(found);
       return;
     }
@@ -201,6 +246,11 @@ export function JobsApplicationForm({
       (_, index) => Object.keys(onlyStep(all, index)).length > 0,
     );
     if (pending !== -1) {
+      setFailedSteps(
+        groups
+          .map((_, index) => index)
+          .filter((index) => Object.keys(onlyStep(all, index)).length > 0),
+      );
       setStep(pending);
       setErrors(onlyStep(all, pending));
       focusFirst(onlyStep(all, pending));
@@ -264,7 +314,7 @@ export function JobsApplicationForm({
       ref={formRef}
       noValidate
       onSubmit={onSubmit}
-      className={`${jobsFormCard} relative grid scroll-mt-28 gap-7 p-5 sm:p-7`}
+      className={`${jobsFormCard} relative flex scroll-mt-28 flex-col gap-7 p-5 sm:p-7 lg:max-h-[calc(100svh-8rem)]`}
       aria-label={copy.form.title}
       aria-describedby={`${formId}-lede`}
     >
@@ -274,7 +324,7 @@ export function JobsApplicationForm({
 
       <nav
         aria-label={copy.form.title}
-        className="dark:border-primary-dark/15 border-b border-cyan-800/15 pb-7"
+        className="dark:border-primary-dark/15 shrink-0 border-b border-cyan-800/15 pb-7"
       >
         <p className="sr-only" aria-live="polite">
           {copy.form.step(step + 1, total)}
@@ -285,33 +335,36 @@ export function JobsApplicationForm({
           style={{ gridTemplateColumns: `repeat(${total}, minmax(0, 1fr))` }}
         >
           {groups.map((item, index) => {
-            const done = index < step;
+            const complete = completeSteps[index] ?? false;
             const current = index === step;
-            const bullet = `font-display relative z-10 flex size-9 items-center justify-center rounded-full border text-xs font-bold transition-colors duration-300 ${
-              done || current
-                ? "border-primary-light bg-primary-light dark:border-primary-dark dark:bg-primary-dark text-white dark:text-[#04111e]"
-                : "border-cyan-800/12 bg-white text-slate-400 dark:border-cyan-300/12 dark:bg-[#152230] dark:text-slate-500"
-            } ${current ? "ring-primary-light/12 dark:ring-primary-dark/15 ring-4" : ""}`;
+            const failed = !complete && failedSteps.includes(index);
+            const reached = index <= step;
+            const tone = complete
+              ? "border-primary-light bg-primary-light dark:border-primary-dark dark:bg-primary-dark text-white dark:text-[#04111e]"
+              : failed
+                ? "border-rose-600/60 bg-white text-rose-700 dark:border-rose-400/60 dark:bg-[#152230] dark:text-rose-300"
+                : reached
+                  ? "border-primary-light text-primary-light dark:border-primary-dark dark:text-primary-dark bg-white dark:bg-[#152230]"
+                  : "border-cyan-800/12 bg-white text-slate-400 dark:border-cyan-300/12 dark:bg-[#152230] dark:text-slate-500";
+            const ring = current
+              ? failed
+                ? "ring-4 ring-rose-600/10 dark:ring-rose-400/15"
+                : "ring-primary-light/12 dark:ring-primary-dark/15 ring-4"
+              : "";
+            const bullet = `font-display relative z-10 flex size-9 items-center justify-center rounded-full border text-xs font-bold transition-colors duration-300 group-hover:border-primary-light dark:group-hover:border-primary-dark ${tone} ${ring}`;
             const label = `font-body mt-2.5 line-clamp-2 px-1 text-[11px] leading-4 font-semibold transition-colors duration-300 ${
-              current
-                ? "text-navy dark:text-slate-50"
-                : done
-                  ? "text-primary-light dark:text-primary-dark"
-                  : "text-slate-400 dark:text-slate-500"
+              failed
+                ? "text-rose-700 dark:text-rose-300"
+                : current
+                  ? "text-navy dark:text-slate-50"
+                  : complete || reached
+                    ? "text-primary-light dark:text-primary-dark"
+                    : "group-hover:text-primary-light dark:group-hover:text-primary-dark text-slate-400 dark:text-slate-500"
             }`;
-            const content = (
-              <>
-                <span className={bullet}>
-                  {String(index + 1).padStart(2, "0")}
-                </span>
-                <span className={label}>{item.title}</span>
-              </>
-            );
             return (
               <li
                 key={item.id}
                 className="relative flex flex-col items-center text-center"
-                aria-current={current ? "step" : undefined}
               >
                 {index < total - 1 ? (
                   <span
@@ -319,110 +372,118 @@ export function JobsApplicationForm({
                     className="absolute top-[18px] right-[calc(-50%+18px)] left-[calc(50%+18px)] h-px overflow-hidden rounded-full bg-cyan-800/12 dark:bg-cyan-300/12"
                   >
                     <span
-                      className={`bg-primary-light dark:bg-primary-dark block h-full transition-[width] duration-500 ease-out ${done ? "w-full" : "w-0"}`}
+                      className={`bg-primary-light dark:bg-primary-dark block h-full transition-[width] duration-500 ease-out ${complete ? "w-full" : "w-0"}`}
                     />
                   </span>
                 ) : null}
-                {done ? (
-                  <button
-                    type="button"
-                    onClick={() => goTo(index)}
-                    disabled={busy}
-                    aria-label={copy.form.goToStep(item.title)}
-                    className="group focus-visible:outline-primary-light dark:focus-visible:outline-primary-dark flex flex-col items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4"
-                  >
-                    {content}
-                  </button>
-                ) : (
-                  content
-                )}
+                <button
+                  type="button"
+                  onClick={() => (current ? undefined : goTo(index))}
+                  disabled={busy}
+                  aria-current={current ? "step" : undefined}
+                  aria-label={`${copy.form.goToStep(item.title)}${complete ? ` (${copy.form.stepComplete})` : failed ? ` (${copy.form.stepPending})` : ""}`}
+                  className="group focus-visible:outline-primary-light dark:focus-visible:outline-primary-dark flex cursor-pointer flex-col items-center rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 disabled:cursor-wait"
+                >
+                  <span className={bullet}>
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <span className={label}>{item.label}</span>
+                </button>
               </li>
             );
           })}
         </ol>
       </nav>
 
-      {group ? (
-        <fieldset key={group.id} disabled={busy} className="grid gap-5">
-          <legend className="font-display text-navy float-left w-full text-2xl font-extrabold tracking-tight dark:text-slate-50">
-            {group.title}
-          </legend>
-          {group.content ? (
-            <p className="font-body -mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
-              {group.content}
-            </p>
-          ) : null}
-          <div className="grid gap-x-5 gap-y-5 md:grid-cols-2">
-            {group.questions.map((question) => (
-              <div
-                key={question.id}
-                data-step-field=""
-                className={isWide(question) ? "md:col-span-2" : undefined}
-              >
-                <QuestionField
-                  question={question}
-                  locale={locale}
-                  value={values[question.id] ?? ""}
-                  otherValue={values[otherFieldKey(question.id)] ?? ""}
-                  file={files[question.id] ?? null}
-                  error={errors[question.id]}
-                  otherError={errors[otherFieldKey(question.id)]}
-                  disabled={busy}
-                  onValue={setValue}
-                  onFile={setFile}
-                />
-              </div>
-            ))}
-          </div>
-        </fieldset>
-      ) : null}
-
-      {isLast ? (
-        <div className="dark:border-primary-dark/15 grid gap-2 border-t border-cyan-800/15 pt-6">
-          <label className="font-body flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-700 dark:text-slate-200">
-            <input
-              id={`${formId}-privacy`}
-              type="checkbox"
-              checked={privacyAccepted}
-              disabled={busy}
-              aria-invalid={Boolean(errors[PRIVACY_FIELD])}
-              aria-required="true"
-              aria-describedby={`${formId}-privacy-help${errors[PRIVACY_FIELD] ? ` ${formId}-privacy-error` : ""}`}
-              onChange={(event) => {
-                const next = event.currentTarget.checked;
-                setPrivacyAccepted(next);
-                revalidate(snapshot(values, files, next));
-              }}
-              className="accent-primary-light mt-1 size-4 shrink-0 dark:accent-cyan-300"
-            />
-            <span>
-              {renderWithLink(
-                copy.form.privacy,
-                <a
-                  href="/privacidad"
-                  target="_blank"
-                  rel="noreferrer"
-                  className={jobsTextLink}
+      {/* En escritorio solo las preguntas hacen scroll: nodos y botones quedan siempre a la vista.
+          La barra va en el margen de la tarjeta, con su hueco reservado. */}
+      <div
+        ref={stepBodyRef}
+        className="-mx-1 grid min-h-0 gap-7 overscroll-contain px-1 py-1 lg:-my-1 lg:-mr-4 lg:flex-1 lg:[scrollbar-gutter:stable] lg:overflow-y-auto lg:pr-2.5"
+      >
+        {group ? (
+          <fieldset key={group.id} disabled={busy} className="grid gap-5">
+            <legend className="font-display text-navy float-left w-full text-2xl font-extrabold tracking-tight dark:text-slate-50">
+              {group.title}
+            </legend>
+            {group.content ? (
+              <p className="font-body -mt-2 text-sm leading-6 text-slate-600 dark:text-slate-400">
+                {group.content}
+              </p>
+            ) : null}
+            {/* Entre 1024 y 1440 el formulario se estrecha (384 px) y las preguntas van a una columna. */}
+            <div className="grid gap-x-5 gap-y-5 min-[1440px]:grid-cols-2 md:max-lg:grid-cols-2">
+              {group.questions.map((question, _, questions) => (
+                <div
+                  key={question.id}
+                  data-step-field=""
+                  className={`md:row-span-2 md:grid md:grid-rows-subgrid md:gap-y-0 ${fullWidthIds(questions).has(question.id) ? "min-[1440px]:col-span-2 md:max-lg:col-span-2" : ""}`}
                 >
-                  {copy.form.privacyLink}
-                </a>,
-              )}{" "}
-              <span aria-hidden="true">*</span>
-            </span>
-          </label>
-          <p
-            id={`${formId}-privacy-help`}
-            className="font-body pl-7 text-xs leading-5 text-slate-500 dark:text-slate-400"
-          >
-            {copy.form.privacyHelp}
-          </p>
-          {errors[PRIVACY_FIELD] ? (
-            <p id={`${formId}-privacy-error`} className={`${jobsError} pl-7`}>
-              {errors[PRIVACY_FIELD]}
+                  <QuestionField
+                    question={question}
+                    locale={locale}
+                    value={values[question.id] ?? ""}
+                    otherValue={values[otherFieldKey(question.id)] ?? ""}
+                    file={files[question.id] ?? null}
+                    error={errors[question.id]}
+                    otherError={errors[otherFieldKey(question.id)]}
+                    disabled={busy}
+                    onValue={setValue}
+                    onFile={setFile}
+                  />
+                </div>
+              ))}
+            </div>
+          </fieldset>
+        ) : null}
+
+        {isLast ? (
+          <div className="dark:border-primary-dark/15 grid gap-2 border-t border-cyan-800/15 pt-6">
+            <label className="font-body flex cursor-pointer items-start gap-3 text-sm leading-6 text-slate-700 dark:text-slate-200">
+              <input
+                id={`${formId}-privacy`}
+                type="checkbox"
+                checked={privacyAccepted}
+                disabled={busy}
+                aria-invalid={Boolean(errors[PRIVACY_FIELD])}
+                aria-required="true"
+                aria-describedby={`${formId}-privacy-help${errors[PRIVACY_FIELD] ? ` ${formId}-privacy-error` : ""}`}
+                onChange={(event) => {
+                  const next = event.currentTarget.checked;
+                  setPrivacyAccepted(next);
+                  revalidate(snapshot(values, files, next));
+                }}
+                className="accent-primary-light mt-1 size-4 shrink-0 dark:accent-cyan-300"
+              />
+              <span>
+                {renderWithLink(
+                  copy.form.privacy,
+                  <a
+                    href="/privacidad"
+                    target="_blank"
+                    rel="noreferrer"
+                    className={jobsTextLink}
+                  >
+                    {copy.form.privacyLink}
+                  </a>,
+                )}{" "}
+                <span aria-hidden="true">*</span>
+              </span>
+            </label>
+            <p
+              id={`${formId}-privacy-help`}
+              className="font-body pl-7 text-xs leading-5 text-slate-500 dark:text-slate-400"
+            >
+              {copy.form.privacyHelp}
             </p>
-          ) : null}
-        </div>
-      ) : null}
+            {errors[PRIVACY_FIELD] ? (
+              <p id={`${formId}-privacy-error`} className={`${jobsError} pl-7`}>
+                {errors[PRIVACY_FIELD]}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
+      </div>
 
       {/* Trampa para bots, como en contacto: invisible y fuera del orden de tabulación. */}
       <div
@@ -448,24 +509,25 @@ export function JobsApplicationForm({
         ) : null}
       </div>
 
-      <div className="dark:border-primary-dark/15 flex items-center justify-between gap-4 border-t border-cyan-800/15 pt-6">
+      {/* Dos huecos iguales: «Anterior» y «Siguiente» miden siempre lo mismo. En móvil se apilan, con el principal arriba. */}
+      <div className="dark:border-primary-dark/15 grid shrink-0 gap-3 border-t border-cyan-800/15 pt-6">
         {step > 0 ? (
           <button
             type="button"
             onClick={() => goTo(step - 1)}
             disabled={busy}
-            className="font-body text-primary-light dark:text-primary-dark focus-visible:outline-primary-light dark:focus-visible:outline-primary-dark inline-flex items-center gap-2 rounded-full text-sm font-semibold focus-visible:outline-2 focus-visible:outline-offset-4 disabled:opacity-60"
+            className="font-body text-primary-light dark:text-primary-dark border-primary-light/30 hover:border-primary-light dark:border-primary-dark/30 dark:hover:border-primary-dark focus-visible:outline-primary-light dark:focus-visible:outline-primary-dark inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full border bg-white/70 px-6 py-2.5 text-sm font-semibold whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 disabled:opacity-60 lg:max-[1440px]:px-3 dark:bg-[#152230]/60"
           >
             <ArrowLeft aria-hidden="true" size={16} strokeWidth={1.8} />
             {copy.form.previous}
           </button>
         ) : (
-          <span />
+          <span className="hidden sm:block" />
         )}
         <button
           type="submit"
           disabled={busy}
-          className={`${jobsPrimaryButton} gap-2`}
+          className={`${jobsPrimaryButton} w-full gap-2 whitespace-nowrap max-sm:order-first sm:col-start-2 lg:max-[1440px]:px-3`}
         >
           {busy
             ? copy.form.submitting
@@ -550,16 +612,19 @@ function QuestionField({
     return (
       <>
         {label}
-        <JobsFileField
-          question={question}
-          locale={locale}
-          file={file}
-          disabled={disabled}
-          invalid={Boolean(error)}
-          describedBy={describedBy}
-          onChange={(next) => onFile(question.id, next)}
-        />
-        {errorText}
+        <div>
+          {" "}
+          <JobsFileField
+            question={question}
+            locale={locale}
+            file={file}
+            disabled={disabled}
+            invalid={Boolean(error)}
+            describedBy={describedBy}
+            onChange={(next) => onFile(question.id, next)}
+          />
+          {errorText}
+        </div>
       </>
     );
   }
@@ -574,53 +639,58 @@ function QuestionField({
     return (
       <>
         {label}
-        <SelectMenu
-          id={question.id}
-          value={value}
-          onChange={(next) => onValue(question.id, next)}
-          options={[
-            { value: "", label: question.placeholder || copy.form.select },
-            ...options.map((option) => ({ value: option, label: option })),
-          ]}
-          label={question.label}
-          invalid={Boolean(error)}
-          describedBy={describedBy || undefined}
-          className="w-full"
-          menuClassName="left-0 max-h-72 overflow-y-auto"
-          triggerClassName={`${jobsField} flex cursor-pointer items-center justify-between gap-3 text-left data-[invalid=true]:border-rose-600/50 dark:data-[invalid=true]:border-rose-400/50 ${disabled ? "pointer-events-none opacity-60" : ""}`}
-          triggerContent={
-            <span
-              className={`min-w-0 truncate ${value ? "" : "text-slate-500"}`}
-            >
-              {value || question.placeholder || copy.form.select}
-            </span>
-          }
-        />
-        {errorText}
-        {isOther ? (
-          <div className="mt-4">
-            <label htmlFor={otherId} className={jobsFieldLabel}>
-              {question.otherLabel ?? copy.form.other}
-            </label>
-            <input
-              id={otherId}
-              name={otherId}
-              type="text"
-              value={otherValue}
-              disabled={disabled}
-              maxLength={question.max ?? undefined}
-              aria-invalid={Boolean(otherError)}
-              aria-describedby={otherError ? `${otherId}-error` : undefined}
-              onChange={(event) => onValue(otherId, event.currentTarget.value)}
-              className={jobsField}
-            />
-            {otherError ? (
-              <p id={`${otherId}-error`} className={jobsError}>
-                {otherError}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
+        <div>
+          {" "}
+          <SelectMenu
+            id={question.id}
+            value={value}
+            onChange={(next) => onValue(question.id, next)}
+            options={[
+              { value: "", label: question.placeholder || copy.form.select },
+              ...options.map((option) => ({ value: option, label: option })),
+            ]}
+            label={question.label}
+            invalid={Boolean(error)}
+            describedBy={describedBy || undefined}
+            className="w-full"
+            menuClassName="left-0 max-h-72 overflow-y-auto"
+            triggerClassName={`${jobsField} flex cursor-pointer items-center justify-between gap-3 text-left data-[invalid=true]:border-rose-600/50 dark:data-[invalid=true]:border-rose-400/50 ${disabled ? "pointer-events-none opacity-60" : ""}`}
+            triggerContent={
+              <span
+                className={`min-w-0 truncate ${value ? "" : "text-slate-500"}`}
+              >
+                {value || question.placeholder || copy.form.select}
+              </span>
+            }
+          />
+          {errorText}
+          {isOther ? (
+            <div className="mt-4">
+              <label htmlFor={otherId} className={jobsFieldLabel}>
+                {question.otherLabel ?? copy.form.other}
+              </label>
+              <input
+                id={otherId}
+                name={otherId}
+                type="text"
+                value={otherValue}
+                disabled={disabled}
+                maxLength={question.max ?? undefined}
+                aria-invalid={Boolean(otherError)}
+                aria-describedby={otherError ? `${otherId}-error` : undefined}
+                onChange={(event) =>
+                  onValue(otherId, event.currentTarget.value)
+                }
+                className={jobsField}
+              />
+              {otherError ? (
+                <p id={`${otherId}-error`} className={jobsError}>
+                  {otherError}
+                </p>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
       </>
     );
   }
@@ -639,28 +709,31 @@ function QuestionField({
   return (
     <>
       {label}
-      <input
-        {...common}
-        type={inputType}
-        value={value}
-        placeholder={question.placeholder || undefined}
-        autoComplete={AUTOCOMPLETE[question.name] ?? "off"}
-        inputMode={question.type === "number" ? "decimal" : undefined}
-        min={
-          question.type === "number" && question.min !== null
-            ? question.min
-            : undefined
-        }
-        max={
-          question.type === "number" && question.max !== null
-            ? question.max
-            : undefined
-        }
-        step={question.type === "number" ? "any" : undefined}
-        onChange={(event) => onValue(question.id, event.currentTarget.value)}
-        className={jobsField}
-      />
-      {errorText}
+      <div>
+        {" "}
+        <input
+          {...common}
+          type={inputType}
+          value={value}
+          placeholder={question.placeholder || undefined}
+          autoComplete={AUTOCOMPLETE[question.name] ?? "off"}
+          inputMode={question.type === "number" ? "decimal" : undefined}
+          min={
+            question.type === "number" && question.min !== null
+              ? question.min
+              : undefined
+          }
+          max={
+            question.type === "number" && question.max !== null
+              ? question.max
+              : undefined
+          }
+          step={question.type === "number" ? "any" : undefined}
+          onChange={(event) => onValue(question.id, event.currentTarget.value)}
+          className={jobsField}
+        />
+        {errorText}
+      </div>
     </>
   );
 }

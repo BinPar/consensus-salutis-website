@@ -22,7 +22,7 @@ La lectura usa `DIRECTUS_URL` y `DIRECTUS_TOKEN` de `.env.local` (fuera de git),
 
 ## Envío
 
-El formulario se genera con las preguntas de cada oferta como un asistente: un paso por grupo, con línea de tiempo numerada, «Anterior» y «Siguiente». Cada paso valida solo sus campos, con el aviso bajo cada uno (sin resumen), y la privacidad y el envío van en el último. Si el servidor devuelve errores de un paso anterior, el asistente vuelve a él. Valida en el navegador y, al enviar, una Server Action (`jobs-actions.ts`) vuelve a leer la oferta y valida en el servidor con las mismas reglas (`jobs-validation.ts`).
+El formulario se genera con las preguntas de cada oferta como un asistente: un paso por grupo (`wizardSteps`), con línea de tiempo numerada, «Anterior» y «Siguiente». Los nodos de la línea de tiempo también llevan a cualquier paso sin validarlo; solo «Siguiente» valida los campos del paso, con el aviso bajo cada uno (sin resumen). La privacidad y el envío van en el último. Si el servidor devuelve errores de un paso anterior, el asistente vuelve a él. Valida en el navegador y, al enviar, una Server Action (`jobs-actions.ts`) vuelve a leer la oferta y valida en el servidor con las mismas reglas (`jobs-validation.ts`).
 
 En el laboratorio **no se escribe nada**: no se crea la candidatura, no se sube el CV y no se envían ni el aviso de Discord ni el correo. La pantalla de éxito muestra lo que haría el envío real: la candidatura (`candidacies`), las respuestas (`answers`), el mensaje de Discord (igual que el de la web antigua, con `<nombre>_other` y sin avisar si el correo es de `@binpar.com`) y el correo al candidato desde `talent@binpar.com`.
 
@@ -31,9 +31,13 @@ En el laboratorio **no se escribe nada**: no se crea la candidatura, no se sube 
 No hay estilos propios: empleo se compone con las piezas de la web.
 
 - Listado: la portada del blog (fondo animado, texto a la izquierda y ficha destacada a la derecha), la banda fija del listado y las filas numeradas de `BlogArticleList`. La propuesta 02 cambia las filas por fichas. En las portadas con ficha destacada, las ofertas rotan con fundido y los números de `PlaybackControls`, y la ficha se ancla a la retícula de 44 px.
-- Oferta: la página de artículo del blog (vuelta al listado en el antetítulo, titular a dos tonos con el tamaño de los encabezados de sección de la home, cuerpo con `articleBodyClassName`). El lateral fijo es una caja alineada con el titular: fecha de actualización (o de publicación), índice con marca de progreso, botón de candidatura y correo de talento.
+- Listado 09 Fichas 2: las fichas muestran la descripción completa; en móvil se corta a cuatro líneas con «Ver más». Toda la ficha es un enlace (enlace estirado en el título).
+- Oferta: la página de artículo del blog (vuelta al listado en el antetítulo, titular a dos tonos con el tamaño de los encabezados de sección de la home, cuerpo con `articleBodyClassName` y secciones en `h2`). Bajo el titular va la fecha de actualización (o de publicación) y, en móvil, un enlace «Inscribirme en la oferta» que baja al formulario. Un velo blanco cubre toda la columna de texto para que se lea sobre el fondo animado.
+- Desde 1024 px el formulario va fijo a la derecha, con la altura limitada a la pantalla: la línea de pasos y los botones quedan siempre a la vista y las preguntas hacen scroll. Entre 1024 y 1439 px la columna mide 384 px y las preguntas van a una columna; desde 1440 px, 544 px y dos columnas. Con dos columnas, etiqueta y campo se alinean por filas (subgrid) y la pregunta que quedaría sola ocupa todo el ancho.
 - Formulario: la tarjeta, los campos, la casilla de privacidad, el botón y el aviso de éxito del formulario de contacto. Los desplegables usan `SelectMenu`, el selector propio de la web.
 - Pie de página y enlace lateral de LinkedIn de producción.
+
+Las barras de scroll de toda la web (finas, en primary) se definen en `src/styles/globals.css`.
 
 Las clases salen de `jobs-ui.ts`, que reexporta las del blog y copia las de contacto (no están exportadas). El idioma y la URL futura se cambian desde la píldora ámbar de abajo a la izquierda, que solo existe en el laboratorio.
 

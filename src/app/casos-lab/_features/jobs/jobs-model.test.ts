@@ -7,6 +7,9 @@ import {
   normalizeOffers,
   offerSlug,
   slugifyTitle,
+  wizardSteps,
+  type JobGroup,
+  type JobQuestion,
   type RawOffer,
 } from "./jobs-model";
 
@@ -205,5 +208,45 @@ describe("normalización", () => {
 
   it("solo publica las ofertas `published`", () => {
     expect(normalizeOffers([{ ...raw, status: "draft" }], "es")).toEqual([]);
+  });
+});
+
+describe("wizardSteps", () => {
+  const question = (name: string, type: JobQuestion["type"] = "text") =>
+    ({ id: name, name, type }) as JobQuestion;
+  const group = (id: string, questions: JobQuestion[]): JobGroup => ({
+    id,
+    title: id,
+    content: null,
+    questions,
+  });
+  const titles = {
+    personal: "Datos personales",
+    professional: "Información profesional",
+    experience: "Tu experiencia",
+    extras: "Extras",
+  };
+  const personal = group("personal", [question("name")]);
+  const extras = group("extras", [question("meet")]);
+  const cv = group("cv", [question("Education"), question("cv", "file")]);
+  const github = group("github", [question("GitHub")]);
+  const skills = group("skills", [question("React")]);
+
+  it("keeps the same four steps whatever order Directus uses", () => {
+    const steps = wizardSteps([personal, skills, cv, extras], titles);
+    expect(steps.map((step) => step.title)).toEqual(Object.values(titles));
+    expect(steps[1]?.questions.map((item) => item.name)).toEqual([
+      "Education",
+      "cv",
+    ]);
+  });
+
+  it("merges the other middle groups into the experience step", () => {
+    const steps = wizardSteps([personal, cv, github, skills, extras], titles);
+    expect(steps).toHaveLength(4);
+    expect(steps[2]?.questions.map((item) => item.name)).toEqual([
+      "GitHub",
+      "React",
+    ]);
   });
 });

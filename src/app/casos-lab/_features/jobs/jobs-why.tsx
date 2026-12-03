@@ -38,7 +38,7 @@ export function JobsWhy({ locale }: { locale: string }) {
           >
             {copy.title} <span className={jobsAccent}>{copy.titleAccent}</span>
           </h2>
-          <p className="font-body mt-5 max-w-2xl text-lg leading-8 text-slate-600 dark:text-slate-400">
+          <p className="font-body mt-5 max-w-2xl text-base leading-7 text-slate-600 md:text-lg md:leading-8 dark:text-slate-400">
             {copy.lede}
           </p>
         </BlogReveal>

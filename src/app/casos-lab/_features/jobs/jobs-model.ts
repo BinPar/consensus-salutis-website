@@ -411,3 +411,65 @@ export function normalizeOffers(raw: RawOffer[], locale: string): JobOffer[] {
 export function offerQuestions(offer: Pick<JobOffer, "groups">) {
   return offer.groups.flatMap((group) => group.questions);
 }
+
+export type WizardStepTitles = {
+  personal: string;
+  professional: string;
+  experience: string;
+  extras: string;
+};
+
+/**
+ * Pasos del asistente, iguales en todas las ofertas aunque Directus agrupe
+ * distinto: el primer grupo (datos personales, compartido) abre, el último
+ * (extras, compartido) cierra, el grupo con el CV es la información
+ * profesional y el resto de grupos se junta en «Tu experiencia», en su orden.
+ * Una pregunta nueva sigue a su grupo, sin listas que mantener.
+ */
+export type WizardStep = JobGroup & { label: string };
+
+export function wizardSteps(
+  groups: JobGroup[],
+  titles: WizardStepTitles,
+  labels: WizardStepTitles = titles,
+): WizardStep[] {
+  if (groups.length < 3)
+    return groups.map((group) => ({ ...group, label: group.title }));
+  const [first, ...rest] = groups;
+  const last = rest.pop()!;
+  const middle = rest;
+  const hasFile = (group: JobGroup) =>
+    group.questions.some((question) => question.type === "file");
+  const professional = middle.filter(hasFile);
+  const experience = middle.filter((group) => !hasFile(group));
+  const merge = (
+    id: string,
+    title: string,
+    label: string,
+    parts: JobGroup[],
+  ): WizardStep | null =>
+    parts.length
+      ? {
+          id,
+          title,
+          label,
+          content:
+            parts
+              .map((group) => group.content)
+              .filter(Boolean)
+              .join(" ") || null,
+          questions: parts.flatMap((group) => group.questions),
+        }
+      : null;
+  return [
+    { ...first, title: titles.personal, label: labels.personal },
+    merge(
+      "professional",
+      titles.professional,
+      labels.professional,
+      professional,
+    ),
+    merge("experience", titles.experience, labels.experience, experience),
+    { ...last, title: titles.extras, label: labels.extras },
+  ].filter((group): group is WizardStep => Boolean(group));
+}
