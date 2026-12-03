@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "title": "Emprego",
+    "description": "Ofertas de emprego abertas en BinPar. Traballa connosco en tecnoloxía para profesionais sanitarios e intelixencia artificial aplicada á medicina.",
+    "offerNotFound": "Oferta non atopada"
+  },
+  "hero": {
+    "eyebrow": "Equipo de BinPar · Emprego",
+    "title": "Traballa",
+    "titleAccent": "connosco.",
+    "lede": "O coñecemento ten valor cando chega a quen o necesita. Se queres axudarnos a que chegue, estas son as nosas ofertas abertas.",
+    "featured": "Oferta salientada",
+    "carousel": "carrusel"
+  },
+  "why": {
+    "eyebrow": "Por que BinPar",
+    "title": "Un bo lugar",
+    "titleAccent": "para medrar.",
+    "lede": "Levamos máis de quince anos creando tecnoloxía para profesionais sanitarios. Traballamos coas ferramentas máis actuais e con intelixencia artificial aplicada á medicina, nun equipo diverso que combina o traballo en remoto e híbrido, na nosa oficina de Madrid."
+  },
+  "list": {
+    "eyebrow": "Ofertas abertas",
+    "label": "Ofertas de emprego",
+    "count": "{count, plural, one {# oferta aberta} other {# ofertas abertas}}",
+    "number": "N.º {number}",
+    "view": "Ver a oferta",
+    "more": "Ver máis",
+    "less": "Ver menos",
+    "emptyTitle": "Agora non hai ofertas abertas.",
+    "emptyBody": "Se queres que te teñamos en conta para próximos procesos, escríbenos a",
+    "unavailableTitle": "Non puidemos cargar as ofertas.",
+    "unavailableBody": "Volve tentalo nuns minutos ou escríbenos a"
+  },
+  "offer": {
+    "back": "Volver ás ofertas",
+    "details": "Datos da oferta",
+    "published": "Publicada",
+    "updated": "Actualizada",
+    "apply": "Inscribirme na oferta",
+    "questions": "Dúbidas sobre a oferta?",
+    "writeUs": "Escríbenos a",
+    "fallbackNotice": "Esta oferta só está dispoñible en castelán."
+  },
+  "form": {
+    "title": "Inscríbete na oferta",
+    "lede": "Enche os teus datos e achega o teu CV. Os campos con * son obrigatorios.",
+    "required": "obrigatorio",
+    "other": "Escribe a túa resposta",
+    "select": "Selecciona unha opción",
+    "fileDrop": "Arrastra o teu ficheiro aquí ou",
+    "fileChoose": "selecciónao",
+    "fileReplace": "Cambiar o ficheiro",
+    "fileRemove": "Quitar o ficheiro",
+    "fileHint": "{types} · Máximo {size}",
+    "privacy": "Lin a <link>política de privacidade</link> e acepto que BinPar trate os meus datos para xestionar esta candidatura.",
+    "privacyHelp": "Gardamos a túa candidatura para este proceso de selección. Podes pedir que a borremos en calquera momento escribindo a {email}.",
+    "honeypot": "Deixa este campo baleiro",
+    "submit": "Enviar a candidatura",
+    "submitting": "Enviando…",
+    "steps": {
+      "personal": "Datos persoais",
+      "professional": "Información profesional",
+      "experience": "A túa experiencia",
+      "extras": "Extras"
+    },
+    "stepLabels": {
+      "personal": "Persoal",
+      "professional": "Profesional",
+      "experience": "Experiencia",
+      "extras": "Extras"
+    },
+    "next": "Seguinte",
+    "previous": "Anterior",
+    "step": "Paso {current} de {total}",
+    "goToStep": "Ir a «{title}»",
+    "stepComplete": "completo",
+    "stepPending": "con campos pendentes",
+    "unavailable": "Non puidemos enviar a túa candidatura. Volve tentalo nuns minutos.",
+    "tooMany": "Hoxe xa recibimos varias candidaturas con este correo. Se queres engadir algo, escríbenos a {email}.",
+    "offerNotFound": "Esta oferta xa non está publicada.",
+    "fileTooLarge": "O ficheiro pesa demasiado para envialo. Proba cun máis lixeiro.",
+    "fileInvalid": "O ficheiro non é do tipo que indica o seu nome. Expórtao de novo e volve adxuntalo."
+  },
+  "success": {
+    "eyebrow": "Candidatura recibida",
+    "title": "Grazas.",
+    "titleNamed": "Grazas, {name}.",
+    "body": "Recibimos a túa candidatura para {vacancy}. Enviámosche un correo de confirmación e, se o teu perfil encaixa, escribirémosche para o seguinte paso.",
+    "spamHint": "Se non ves o noso correo nuns minutos, mira no cartafol de correo non desexado.",
+    "again": "Volver á oferta"
+  },
+  "email": {
+    "subject": "Grazas por interesarte por nós",
+    "preheader": "Recibimos a túa candidatura para {vacancy}.",
+    "eyebrow": "Candidatura recibida",
+    "titleLead": "Grazas,",
+    "received": "Recibimos a túa candidatura. O teu CV chegounos ben e imos revisalo con calma.",
+    "offerLabel": "A túa candidatura",
+    "offerCta": "Ver a oferta",
+    "teamEyebrow": "Talento",
+    "teamName": "Equipo de talento de BinPar",
+    "timing": "Lemos cada candidatura con atención, así que a resposta pode tardar uns días. Escribirémosche para contarche como segue o proceso.",
+    "questions": "Se tes calquera dúbida, escríbenos a {email}."
+  }
+}

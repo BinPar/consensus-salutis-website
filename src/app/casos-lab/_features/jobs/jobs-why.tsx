@@ -11,7 +11,7 @@ const COPY = {
     eyebrow: "Por qué BinPar",
     title: "Un buen sitio",
     titleAccent: "para crecer.",
-    lede: "Llevamos más de quince años creando tecnología para profesionales sanitarios. Trabajamos con las herramientas más actuales y con inteligencia artificial aplicada a la medicina, en un equipo diverso que combina el trabajo en remoto, en híbrido y en nuestra oficina de Madrid.",
+    lede: "Llevamos más de quince años creando tecnología para profesionales sanitarios. Trabajamos con las herramientas más actuales y con inteligencia artificial aplicada a la medicina, en un equipo diverso que combina el trabajo en remoto y híbrido, en nuestra oficina de Madrid.",
   },
   en: {
     eyebrow: "Why BinPar",

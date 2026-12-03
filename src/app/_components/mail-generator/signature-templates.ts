@@ -177,7 +177,7 @@ function card(data: SignatureData, theme: Theme, base: string) {
 // izquierda la esquina con el logotipo y a la derecha la cinta, que sobresale
 // 5 px por arriba y por abajo. El tramo central es azul noche en HTML, repetido
 // como degradado para que Gmail no lo invierta, y se estira con el ancho.
-function band(base: string) {
+export function signatureBand(base: string) {
   const surface = `background-color:${night.surface};background-image:linear-gradient(${night.surface},${night.surface});`;
   // Borde blanco al 20 % de 1 px por fuera de la banda, como en los extremos.
   // Va como degradado y no como border, para que Gmail no lo invierta.
@@ -196,7 +196,7 @@ function open(data: SignatureData, base: string) {
   // ventana para que se adapte al ancho; donde no se carga, la firma queda igual.
   // Las retículas van a tamaño real: Gmail descarta background-size.
   // Sin filete separador: no coincidiría con las líneas de la retícula.
-  return `${table("width:100%;")}<tr><td background="${escape(grid)}" style="background-image:url('${escape(grid)}');background-position:center top;background-repeat:no-repeat;">${table("width:100%;")}<tr><td>${table()}<tr><td valign="middle" style="vertical-align:middle;padding-right:16px;">${aside(data, light, base, 72)}</td><td valign="middle" style="vertical-align:middle;">${identity(data, light)}</td></tr></table></td></tr><tr><td style="height:22px;line-height:22px;font-size:0;">&nbsp;</td></tr><tr><td>${details(data, light, base)}</td></tr><tr><td style="padding-top:20px;">${band(base)}</td></tr></table></td></tr></table>`;
+  return `${table("width:100%;")}<tr><td background="${escape(grid)}" style="background-image:url('${escape(grid)}');background-position:center top;background-repeat:no-repeat;">${table("width:100%;")}<tr><td>${table()}<tr><td valign="middle" style="vertical-align:middle;padding-right:16px;">${aside(data, light, base, 72)}</td><td valign="middle" style="vertical-align:middle;">${identity(data, light)}</td></tr></table></td></tr><tr><td style="height:22px;line-height:22px;font-size:0;">&nbsp;</td></tr><tr><td>${details(data, light, base)}</td></tr><tr><td style="padding-top:20px;">${signatureBand(base)}</td></tr></table></td></tr></table>`;
 }
 
 export type SignatureVariant = "night" | "open";

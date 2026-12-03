@@ -2,7 +2,8 @@
  * Sitemap de **todo el sitio**, no solo del blog: hasta ahora no había ninguno
  * para ninguna página.
  *
- * Las rutas públicas se listan a mano y las del blog salen del loader. A mano
+ * Las rutas públicas se listan a mano, las del blog salen del loader y las
+ * ofertas de empleo, de Directus. A mano
  * porque el sistema de ficheros no distingue una página pública de una privada
  * —`/informe/[slug]` y `/plataforma` son los dos un `page.tsx`— y esa distinción
  * es justo la que no puede equivocarse: lo que entra aquí es lo que Google
@@ -23,6 +24,7 @@ import {
 } from "~/i18n/metadata";
 import { routing, type Locale, type StaticPathname } from "~/i18n/routing";
 import { getBlogPosts, getBlogPostVersions, getBlogTags } from "~/lib/blog";
+import { getJobOffersByLocale, jobOfferVersions } from "~/lib/jobs/directus";
 import { getSiteUrl } from "~/lib/site";
 
 /** Rutas públicas estáticas, con su prioridad relativa. */
@@ -37,6 +39,7 @@ export const PUBLIC_ROUTES = [
   { path: "/aviso-legal", priority: 0.2 },
   { path: "/cookies", priority: 0.2 },
   { path: "/blog", priority: 0.9 },
+  { path: "/empleo", priority: 0.6 },
 ] as const;
 
 /**
@@ -83,7 +86,7 @@ function localizedEntry(
   ];
 }
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
   const now = new Date();
 
@@ -128,5 +131,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     ),
   );
 
-  return [...staticEntries, ...postEntries, ...tagEntries];
+  /*
+    Cada oferta abierta, en todos los idiomas (catalán, gallego y euskera con el
+    contenido en castellano). Si Directus no responde, el sitemap sale sin ellas.
+  */
+  const offersByLocale = await getJobOffersByLocale();
+  const offerEntries = routing.locales.flatMap((locale) =>
+    offersByLocale[locale].flatMap((offer) =>
+      localizedEntry(locale, jobOfferVersions(offer.id, offersByLocale), {
+        lastModified: new Date(offer.dateUpdated ?? offer.datePosted ?? now),
+        priority: 0.6,
+      }),
+    ),
+  );
+
+  return [...staticEntries, ...postEntries, ...tagEntries, ...offerEntries];
 }

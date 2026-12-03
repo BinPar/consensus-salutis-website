@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "title": "Empleo",
+    "description": "Ofertas de empleo abiertas en BinPar. Trabaja con nosotros en tecnología para profesionales sanitarios e inteligencia artificial aplicada a la medicina.",
+    "offerNotFound": "Oferta no encontrada"
+  },
+  "hero": {
+    "eyebrow": "Equipo de BinPar · Empleo",
+    "title": "Trabaja",
+    "titleAccent": "con nosotros.",
+    "lede": "El conocimiento tiene valor cuando llega a quien lo necesita. Si quieres ayudarnos a que llegue, estas son nuestras ofertas abiertas.",
+    "featured": "Oferta destacada",
+    "carousel": "carrusel"
+  },
+  "why": {
+    "eyebrow": "Por qué BinPar",
+    "title": "Un buen sitio",
+    "titleAccent": "para crecer.",
+    "lede": "Llevamos más de quince años creando tecnología para profesionales sanitarios. Trabajamos con las herramientas más actuales y con inteligencia artificial aplicada a la medicina, en un equipo diverso que combina el trabajo en remoto y híbrido, en nuestra oficina de Madrid."
+  },
+  "list": {
+    "eyebrow": "Ofertas abiertas",
+    "label": "Ofertas de empleo",
+    "count": "{count, plural, one {# oferta abierta} other {# ofertas abiertas}}",
+    "number": "Nº {number}",
+    "view": "Ver oferta",
+    "more": "Ver más",
+    "less": "Ver menos",
+    "emptyTitle": "Ahora no hay ofertas abiertas.",
+    "emptyBody": "Si quieres que te tengamos en cuenta para próximos procesos, escríbenos a",
+    "unavailableTitle": "No hemos podido cargar las ofertas.",
+    "unavailableBody": "Vuelve a intentarlo en unos minutos o escríbenos a"
+  },
+  "offer": {
+    "back": "Volver a las ofertas",
+    "details": "Datos de la oferta",
+    "published": "Publicada",
+    "updated": "Actualizada",
+    "apply": "Inscribirme en la oferta",
+    "questions": "¿Dudas sobre la oferta?",
+    "writeUs": "Escríbenos a",
+    "fallbackNotice": "Esta oferta solo está disponible en castellano."
+  },
+  "form": {
+    "title": "Inscríbete en la oferta",
+    "lede": "Rellena tus datos y adjunta tu CV. Los campos con * son obligatorios.",
+    "required": "obligatorio",
+    "other": "Escribe tu respuesta",
+    "select": "Selecciona una opción",
+    "fileDrop": "Arrastra tu archivo aquí o",
+    "fileChoose": "selecciónalo",
+    "fileReplace": "Cambiar archivo",
+    "fileRemove": "Quitar archivo",
+    "fileHint": "{types} · Máximo {size}",
+    "privacy": "He leído la <link>política de privacidad</link> y acepto que BinPar trate mis datos para gestionar esta candidatura.",
+    "privacyHelp": "Guardamos tu candidatura para este proceso de selección. Puedes pedir que la borremos en cualquier momento escribiendo a {email}.",
+    "honeypot": "Deja este campo vacío",
+    "submit": "Enviar candidatura",
+    "submitting": "Enviando…",
+    "steps": {
+      "personal": "Datos personales",
+      "professional": "Información profesional",
+      "experience": "Tu experiencia",
+      "extras": "Extras"
+    },
+    "stepLabels": {
+      "personal": "Personal",
+      "professional": "Profesional",
+      "experience": "Experiencia",
+      "extras": "Extras"
+    },
+    "next": "Siguiente",
+    "previous": "Anterior",
+    "step": "Paso {current} de {total}",
+    "goToStep": "Ir a «{title}»",
+    "stepComplete": "completo",
+    "stepPending": "con campos pendientes",
+    "unavailable": "No hemos podido enviar tu candidatura. Vuelve a intentarlo en unos minutos.",
+    "tooMany": "Ya hemos recibido varias candidaturas con este correo hoy. Si quieres añadir algo, escríbenos a {email}.",
+    "offerNotFound": "Esta oferta ya no está publicada.",
+    "fileTooLarge": "El archivo pesa demasiado para enviarlo. Prueba con uno más ligero.",
+    "fileInvalid": "El archivo no es del tipo que indica su nombre. Expórtalo de nuevo y vuelve a adjuntarlo."
+  },
+  "success": {
+    "eyebrow": "Candidatura recibida",
+    "title": "Gracias.",
+    "titleNamed": "Gracias, {name}.",
+    "body": "Hemos recibido tu candidatura para {vacancy}. Te enviamos un correo de confirmación y, si tu perfil encaja, te escribimos para el siguiente paso.",
+    "spamHint": "Si no ves nuestro correo en unos minutos, mira en la carpeta de correo no deseado.",
+    "again": "Volver a la oferta"
+  },
+  "email": {
+    "subject": "Gracias por interesarte por nosotros",
+    "preheader": "Hemos recibido tu candidatura para {vacancy}.",
+    "eyebrow": "Candidatura recibida",
+    "titleLead": "Gracias,",
+    "received": "Hemos recibido tu candidatura. Tu CV nos ha llegado bien y vamos a revisarlo con calma.",
+    "offerLabel": "Tu candidatura",
+    "offerCta": "Ver la oferta",
+    "teamEyebrow": "Talento",
+    "teamName": "Equipo de talento de BinPar",
+    "timing": "Leemos cada candidatura con atención, así que la respuesta puede tardar unos días. Te escribiremos para contarte cómo sigue el proceso.",
+    "questions": "Si tienes cualquier duda, escríbenos a {email}."
+  }
+}

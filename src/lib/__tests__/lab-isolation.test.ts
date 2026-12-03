@@ -109,7 +109,8 @@ describe("laboratory boundary", () => {
         dependencyViolations(file, fs.readFileSync(file, "utf8")),
       );
     expect(violations).toEqual([]);
-  });
+    // Analiza con TypeScript todo `src`: con la suite en paralelo pasa de los 5 s por defecto.
+  }, 60_000);
 
   it.each([
     'import { Demo } from "~/app/casos-lab/page";',

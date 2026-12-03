@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "title": "Enplegua",
+    "description": "BinParreko lan-eskaintza irekiak. Egin lan gurekin osasun-profesionalentzako teknologian eta medikuntzari aplikatutako adimen artifizialean.",
+    "offerNotFound": "Ez da eskaintza aurkitu"
+  },
+  "hero": {
+    "eyebrow": "BinPar taldea · Enplegua",
+    "title": "Egin lan",
+    "titleAccent": "gurekin.",
+    "lede": "Ezagutzak balioa du behar duenarengana iristen denean. Hara iristen lagundu nahi badiguzu, hauek dira gure eskaintza irekiak.",
+    "featured": "Eskaintza nabarmendua",
+    "carousel": "karrusela"
+  },
+  "why": {
+    "eyebrow": "Zergatik BinPar",
+    "title": "Hazteko",
+    "titleAccent": "leku ona.",
+    "lede": "Hamabost urte baino gehiago daramatzagu osasun-profesionalentzako teknologia sortzen. Tresna eguneratuenekin eta medikuntzari aplikatutako adimen artifizialarekin egiten dugu lan, urrutiko lana eta lan hibridoa uztartzen dituen talde anitz batean, Madrilgo gure bulegoan."
+  },
+  "list": {
+    "eyebrow": "Eskaintza irekiak",
+    "label": "Lan-eskaintzak",
+    "count": "{count, plural, one {Eskaintza ireki bat} other {# eskaintza ireki}}",
+    "number": "{number}. zk.",
+    "view": "Ikusi eskaintza",
+    "more": "Ikusi gehiago",
+    "less": "Ikusi gutxiago",
+    "emptyTitle": "Orain ez dago eskaintza irekirik.",
+    "emptyBody": "Hurrengo prozesuetan kontuan har zaitzagun nahi baduzu, idatzi iezaguzu helbide honetara:",
+    "unavailableTitle": "Ezin izan ditugu eskaintzak kargatu.",
+    "unavailableBody": "Saiatu berriro minutu batzuk barru, edo idatzi iezaguzu helbide honetara:"
+  },
+  "offer": {
+    "back": "Itzuli eskaintzetara",
+    "details": "Eskaintzaren datuak",
+    "published": "Argitaratua",
+    "updated": "Eguneratua",
+    "apply": "Eman izena eskaintzan",
+    "questions": "Zalantzarik eskaintzari buruz?",
+    "writeUs": "Idatzi iezaguzu helbide honetara:",
+    "fallbackNotice": "Eskaintza hau gaztelaniaz bakarrik dago eskuragarri."
+  },
+  "form": {
+    "title": "Eman izena eskaintzan",
+    "lede": "Bete zure datuak eta erantsi zure CVa. * duten eremuak derrigorrezkoak dira.",
+    "required": "derrigorrezkoa",
+    "other": "Idatzi zure erantzuna",
+    "select": "Hautatu aukera bat",
+    "fileDrop": "Arrastatu fitxategia hona edo",
+    "fileChoose": "hautatu ezazu",
+    "fileReplace": "Aldatu fitxategia",
+    "fileRemove": "Kendu fitxategia",
+    "fileHint": "{types} · Gehienez {size}",
+    "privacy": "<link>Pribatutasun-politika</link> irakurri dut, eta onartzen dut BinParrek nire datuak tratatzea hautagaitza hau kudeatzeko.",
+    "privacyHelp": "Zure hautagaitza hautaketa-prozesu honetarako gordetzen dugu. Edozein unetan eska dezakezu ezabatzea, {email} helbidera idatzita.",
+    "honeypot": "Utzi eremu hau hutsik",
+    "submit": "Bidali hautagaitza",
+    "submitting": "Bidaltzen…",
+    "steps": {
+      "personal": "Datu pertsonalak",
+      "professional": "Informazio profesionala",
+      "experience": "Zure esperientzia",
+      "extras": "Gehigarriak"
+    },
+    "stepLabels": {
+      "personal": "Pertsonala",
+      "professional": "Profesionala",
+      "experience": "Esperientzia",
+      "extras": "Gehigarriak"
+    },
+    "next": "Hurrengoa",
+    "previous": "Aurrekoa",
+    "step": "{current}/{total} urratsa",
+    "goToStep": "Joan hona: «{title}»",
+    "stepComplete": "osatua",
+    "stepPending": "eremuak falta dira",
+    "unavailable": "Ezin izan dugu zure hautagaitza bidali. Saiatu berriro minutu batzuk barru.",
+    "tooMany": "Gaur dagoeneko hainbat hautagaitza jaso ditugu helbide honekin. Zerbait gehitu nahi baduzu, idatzi iezaguzu {email} helbidera.",
+    "offerNotFound": "Eskaintza hau ez dago argitaratuta jada.",
+    "fileTooLarge": "Fitxategia handiegia da bidaltzeko. Saiatu arinago batekin.",
+    "fileInvalid": "Fitxategia ez da bere izenak dioen motakoa. Esportatu berriro eta erantsi berriz."
+  },
+  "success": {
+    "eyebrow": "Hautagaitza jasota",
+    "title": "Eskerrik asko.",
+    "titleNamed": "Eskerrik asko, {name}.",
+    "body": "Jaso dugu zure hautagaitza eskaintza honetarako: {vacancy}. Berrespen-mezu bat bidaliko dizugu eta, zure profila egokia bada, idatziko dizugu hurrengo urratserako.",
+    "spamHint": "Gure mezua minutu batzuetan ikusten ez baduzu, begiratu spam karpetan.",
+    "again": "Itzuli eskaintzara"
+  },
+  "email": {
+    "subject": "Eskerrik asko gugan interesatzeagatik",
+    "preheader": "{vacancy} lanposturako zure hautagaitza jaso dugu.",
+    "eyebrow": "Hautagaitza jasota",
+    "titleLead": "Eskerrik asko,",
+    "received": "Zure hautagaitza jaso dugu. Zure CVa ondo iritsi zaigu eta lasai berrikusiko dugu.",
+    "offerLabel": "Zure hautagaitza",
+    "offerCta": "Ikusi eskaintza",
+    "teamEyebrow": "Talentua",
+    "teamName": "BinPar-eko talentu taldea",
+    "timing": "Hautagaitza bakoitza arretaz irakurtzen dugu, beraz, erantzunak egun batzuk behar ditzake. Idatziko dizugu prozesuak nola jarraitzen duen kontatzeko.",
+    "questions": "Zalantzarik baduzu, idatzi iezaguzu {email} helbidera."
+  }
+}

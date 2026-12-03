@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "title": "Careers",
+    "description": "Open positions at BinPar. Work with us on technology for healthcare professionals and artificial intelligence applied to medicine.",
+    "offerNotFound": "Position not found"
+  },
+  "hero": {
+    "eyebrow": "BinPar team · Careers",
+    "title": "Work",
+    "titleAccent": "with us.",
+    "lede": "Knowledge is only valuable when it reaches the people who need it. If you want to help us get it there, these are our open positions.",
+    "featured": "Featured opening",
+    "carousel": "carousel"
+  },
+  "why": {
+    "eyebrow": "Why BinPar",
+    "title": "A good place",
+    "titleAccent": "to grow.",
+    "lede": "We have been building technology for healthcare professionals for more than fifteen years. We work with the most current tools and with artificial intelligence applied to medicine, in a diverse team that combines remote and hybrid work, at our Madrid office."
+  },
+  "list": {
+    "eyebrow": "Open positions",
+    "label": "Job openings",
+    "count": "{count, plural, one {# open position} other {# open positions}}",
+    "number": "No. {number}",
+    "view": "View position",
+    "more": "Read more",
+    "less": "Read less",
+    "emptyTitle": "There are no open positions right now.",
+    "emptyBody": "If you'd like us to keep you in mind for future openings, write to",
+    "unavailableTitle": "We couldn't load the open positions.",
+    "unavailableBody": "Try again in a few minutes or write to"
+  },
+  "offer": {
+    "back": "Back to openings",
+    "details": "Position details",
+    "published": "Published",
+    "updated": "Updated",
+    "apply": "Apply for this position",
+    "questions": "Questions about the position?",
+    "writeUs": "Write to us at",
+    "fallbackNotice": "This position is only available in Spanish."
+  },
+  "form": {
+    "title": "Apply for this position",
+    "lede": "Fill in your details and attach your CV. Fields marked * are required.",
+    "required": "required",
+    "other": "Type your answer",
+    "select": "Select an option",
+    "fileDrop": "Drag your file here or",
+    "fileChoose": "browse",
+    "fileReplace": "Change file",
+    "fileRemove": "Remove file",
+    "fileHint": "{types} · Up to {size}",
+    "privacy": "I have read the <link>privacy policy</link> and agree that BinPar may process my data to manage this application.",
+    "privacyHelp": "We keep your application for this selection process. You can ask us to delete it at any time by writing to {email}.",
+    "honeypot": "Leave this field empty",
+    "submit": "Send application",
+    "submitting": "Sending…",
+    "steps": {
+      "personal": "Personal details",
+      "professional": "Professional information",
+      "experience": "Your experience",
+      "extras": "Extras"
+    },
+    "stepLabels": {
+      "personal": "Personal",
+      "professional": "Professional",
+      "experience": "Experience",
+      "extras": "Extras"
+    },
+    "next": "Next",
+    "previous": "Back",
+    "step": "Step {current} of {total}",
+    "goToStep": "Go to “{title}”",
+    "stepComplete": "complete",
+    "stepPending": "has missing fields",
+    "unavailable": "We couldn't send your application. Try again in a few minutes.",
+    "tooMany": "We have already received several applications from this email today. If you want to add something, write to us at {email}.",
+    "offerNotFound": "This position is no longer published.",
+    "fileTooLarge": "The file is too large to send. Try a lighter one.",
+    "fileInvalid": "The file isn't the type its name says. Export it again and attach it once more."
+  },
+  "success": {
+    "eyebrow": "Application received",
+    "title": "Thank you.",
+    "titleNamed": "Thank you, {name}.",
+    "body": "We have received your application for {vacancy}. We'll send you a confirmation email and, if your profile fits, we'll write to you about the next step.",
+    "spamHint": "If you don't see our email in a few minutes, check your spam folder.",
+    "again": "Back to the position"
+  },
+  "email": {
+    "subject": "Thank you for your interest in BinPar",
+    "preheader": "We have received your application for {vacancy}.",
+    "eyebrow": "Application received",
+    "titleLead": "Thank you,",
+    "received": "We have received your application. Your CV reached us and we will review it carefully.",
+    "offerLabel": "Your application",
+    "offerCta": "View the job",
+    "teamEyebrow": "Talent",
+    "teamName": "BinPar Talent team",
+    "timing": "We read every application closely, so it may take a few days to hear back. We will write to let you know how the process continues.",
+    "questions": "If you have any questions, write to us at {email}."
+  }
+}
