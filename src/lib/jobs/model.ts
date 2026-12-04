@@ -114,6 +114,9 @@ export type RawOffer = {
         weOfferTitle?: string | null;
         salaryText?: string | null;
         note?: string | null;
+        summarySalary?: string | null;
+        summaryModality?: string | null;
+        summaryExperience?: string | null;
       }>[]
     | null;
   requeriments?: RawListItem<"requeriments_id", "requerimentText">[] | null;
@@ -165,6 +168,12 @@ export type JobSection = {
   items: string[];
 };
 
+/** Un dato del resumen de la tarjeta. */
+export type JobSummaryItem = {
+  key: "salary" | "modality" | "experience";
+  text: string;
+};
+
 export type JobOffer = {
   id: string;
   /** Primeros 8 caracteres del id: el final de la URL. */
@@ -177,6 +186,11 @@ export type JobOffer = {
   sections: JobSection[];
   salaryText: string | null;
   note: string | null;
+  /**
+   * Resumen de la tarjeta del listado (grupo «Resumen de la tarjeta» en
+   * Directus): solo los datos rellenos, en este orden. Vacío si no hay ninguno.
+   */
+  summary: JobSummaryItem[];
   datePosted: string | null;
   dateUpdated: string | null;
   groups: JobGroup[];
@@ -405,6 +419,16 @@ export function normalizeOffer(
     sections,
     salaryText: clean(translation.salaryText),
     note: clean(translation.note),
+    summary: (
+      [
+        ["salary", translation.summarySalary],
+        ["modality", translation.summaryModality],
+        ["experience", translation.summaryExperience],
+      ] as const
+    ).flatMap(([key, value]) => {
+      const text = clean(value);
+      return text ? [{ key, text }] : [];
+    }),
     datePosted: raw.date_created ?? null,
     dateUpdated: raw.date_updated ?? null,
     groups,

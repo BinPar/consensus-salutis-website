@@ -412,6 +412,7 @@ const SAME_IN_GALICIAN = new Set<string>([
   "Paso {current} de {total}",
   "completo",
   "Candidatura recibida",
+  "Salario",
 ]);
 
 /*

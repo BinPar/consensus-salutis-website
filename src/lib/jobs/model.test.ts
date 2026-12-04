@@ -208,6 +208,30 @@ describe("normalización", () => {
     expect(offer.note).toBe("Escríbenos");
   });
 
+  it("resumen de la tarjeta: solo los datos rellenos, en orden fijo", () => {
+    expect(offer.summary).toEqual([]);
+    const [en, es] = raw.translations!;
+    const withSummary = normalizeOffer(
+      {
+        ...raw,
+        translations: [
+          en!,
+          {
+            ...es!,
+            summaryExperience: " +3 años ",
+            summaryModality: "",
+            summarySalary: "26.000 – 30.000 €",
+          },
+        ],
+      },
+      "es",
+    );
+    expect(withSummary!.summary).toEqual([
+      { key: "salary", text: "26.000 – 30.000 €" },
+      { key: "experience", text: "+3 años" },
+    ]);
+  });
+
   it("solo publica las ofertas `published`", () => {
     expect(normalizeOffers([{ ...raw, status: "draft" }], "es")).toEqual([]);
   });

@@ -7,7 +7,14 @@ import {
   useMotionValue,
   useReducedMotion,
 } from "framer-motion";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUpRight,
+  Banknote,
+  Briefcase,
+  MapPin,
+  type LucideIcon,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
 
@@ -26,6 +33,7 @@ import {
   JOBS_TALENT_EMAIL,
   type JobOffer,
   type JobOffersResult,
+  type JobSummaryItem,
 } from "~/lib/jobs/model";
 
 import { JobsWhy } from "./jobs-why";
@@ -101,8 +109,14 @@ export function JobsList({ offers, status }: JobOffersResult) {
           {hasOffers ? (
             <ul className="mt-6 grid list-none gap-x-6 gap-y-8 p-0 sm:grid-cols-2 lg:grid-cols-3">
               {offers.map((offer, index) => (
-                <li key={offer.id} className="flex">
-                  <BlogReveal className="flex w-full">
+                /* Subgrid: las fichas de una misma fila comparten las tres filas
+                   (texto, resumen y botón), así el resumen y el botón empiezan a la
+                   misma altura aunque una descripción o un dato ocupe más. */
+                <li
+                  key={offer.id}
+                  className="row-span-3 grid grid-rows-subgrid gap-y-0"
+                >
+                  <BlogReveal className="row-span-3 grid grid-rows-subgrid gap-y-0">
                     <OfferCard
                       offer={offer}
                       label={t("number", { number: pad(index + 1) })}
@@ -359,9 +373,13 @@ function FeaturedSlider({
   );
 }
 
-/** Ficha de las ofertas abiertas y de la destacada: la del blog, sin portada ni tecleo. */
-const cardClassName =
-  "shadow-big-blocks outline-primary-light dark:outline-primary-dark dark:border-primary-dark/15 relative isolate flex w-full flex-col overflow-hidden rounded-3xl border border-cyan-800/15 bg-white/80 outline-offset-4 backdrop-blur-sm transition-[translate] duration-300 ease-out motion-reduce:translate-none! motion-reduce:transition-none dark:bg-[#06111f]";
+/**
+ * Ficha de las ofertas abiertas y de la destacada: la del blog, sin portada ni
+ * tecleo. `cardSurface` es solo el aspecto; la maquetación la pone cada ficha.
+ */
+const cardSurface =
+  "shadow-big-blocks outline-primary-light dark:outline-primary-dark dark:border-primary-dark/15 relative isolate overflow-hidden rounded-3xl border border-cyan-800/15 bg-white/80 outline-offset-4 backdrop-blur-sm transition-[translate] duration-300 ease-out motion-reduce:translate-none! motion-reduce:transition-none dark:bg-[#06111f]";
+const cardClassName = `${cardSurface} flex w-full flex-col`;
 
 /** La destacada de la portada: su botón baja a las ofertas abiertas. */
 function FeaturedCard({
@@ -408,6 +426,13 @@ function FeaturedCard({
 }
 
 /** Ficha del listado: la ficha entera abre la oferta. */
+/** Icono de cada dato del resumen de la tarjeta. */
+const SUMMARY_ICONS: Record<JobSummaryItem["key"], LucideIcon> = {
+  salary: Banknote,
+  modality: MapPin,
+  experience: Briefcase,
+};
+
 function OfferCard({ offer, label }: { offer: JobOffer; label: string }) {
   const t = useTranslations("jobs.list");
   const description = useClampedText();
@@ -417,67 +442,77 @@ function OfferCard({ offer, label }: { offer: JobOffer; label: string }) {
      «Ver más» pueda ser un botón propio encima. */
   return (
     <div
-      className={`group ${cardClassName} p-6 hover:-translate-y-1.5 has-[a:focus-visible]:-translate-y-1.5 has-[a:focus-visible]:outline-2`}
+      className={`group ${cardSurface} row-span-3 grid w-full grid-rows-subgrid gap-y-0 p-6 hover:-translate-y-1.5 has-[a:focus-visible]:-translate-y-1.5 has-[a:focus-visible]:outline-2`}
     >
-      <span className={jobsLabel}>{label}</span>
-      <h3 className="font-display text-navy group-hover:text-primary-light dark:group-hover:text-primary-dark mt-3 text-lg leading-[1.35] font-semibold tracking-tight transition-colors dark:text-slate-50">
-        <Link
-          href={{ pathname: "/empleo/[slug]", params: { slug: offer.slug } }}
-          className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none"
+      <span className="flex flex-col">
+        <span className={jobsLabel}>{label}</span>
+        <h3 className="font-display text-navy group-hover:text-primary-light dark:group-hover:text-primary-dark mt-3 text-lg leading-[1.35] font-semibold tracking-tight transition-colors dark:text-slate-50">
+          <Link
+            href={{ pathname: "/empleo/[slug]", params: { slug: offer.slug } }}
+            className="after:absolute after:inset-0 after:rounded-3xl focus-visible:outline-none"
+          >
+            {offer.title}
+          </Link>
+        </h3>
+        <span
+          ref={description.ref}
+          id={descriptionId}
+          className={`font-body mt-2 block text-[13px] leading-5.5 text-slate-600 dark:text-slate-400 ${description.open ? "" : "max-sm:line-clamp-4"}`}
         >
-          {offer.title}
-        </Link>
-      </h3>
-      <span
-        ref={description.ref}
-        id={descriptionId}
-        className={`font-body mt-2 block text-[13px] leading-5.5 text-slate-600 dark:text-slate-400 ${description.open ? "" : "max-sm:line-clamp-4"}`}
-      >
-        {offer.description}
+          {offer.description}
+        </span>
+        {/* En móvil la descripción se recorta a 4 líneas; en escritorio se ve entera. */}
+        {description.clamped ? (
+          <button
+            type="button"
+            aria-expanded={description.open}
+            aria-controls={descriptionId}
+            onClick={description.toggle}
+            className={`${jobsTextLink} relative z-10 mt-2 self-start text-[13px] sm:hidden`}
+          >
+            {description.open ? t("less") : t("more")}
+          </button>
+        ) : null}
       </span>
-      {/* En móvil la descripción se recorta a 4 líneas; en escritorio se ve entera. */}
-      {description.clamped ? (
-        <button
-          type="button"
-          aria-expanded={description.open}
-          aria-controls={descriptionId}
-          onClick={description.toggle}
-          className={`${jobsTextLink} relative z-10 mt-2 self-start text-[13px] sm:hidden`}
-        >
-          {description.open ? t("less") : t("more")}
-        </button>
-      ) : null}
-      {/* Recuentos y enlace al pie: alineados entre fichas aunque las descripciones midan distinto. */}
-      <span className="mt-auto block pt-5">
-        {offer.sections.length > 0 ? (
-          <span className="font-body grid gap-1.5 border-t border-cyan-800/15 pt-4 text-xs leading-5 text-slate-600 dark:border-cyan-300/15 dark:text-slate-400">
-            {offer.sections.map((section) => (
-              <span key={section.key} className="flex items-baseline gap-3">
-                <span>{section.title}</span>
-                <span
-                  aria-hidden="true"
-                  className="min-w-6 flex-1 border-b border-dotted border-cyan-800/25 dark:border-cyan-300/20"
-                />
-                <span className="text-primary-light dark:text-primary-dark font-semibold tabular-nums">
-                  {section.items.length}
+      {/* Resumen y enlace: cada uno en su fila del subgrid, alineados entre fichas. */}
+      <span className="block pt-5">
+        {offer.summary.length > 0 ? (
+          <span className="font-body grid gap-2 border-t border-cyan-800/15 pt-4 text-[13px] leading-5 text-slate-700 dark:border-cyan-300/15 dark:text-slate-300">
+            {offer.summary.map((item) => {
+              const Icon = SUMMARY_ICONS[item.key];
+
+              return (
+                <span key={item.key} className="flex items-start gap-2.5">
+                  <Icon
+                    aria-hidden="true"
+                    size={16}
+                    strokeWidth={1.8}
+                    className="text-primary-light dark:text-primary-dark mt-0.5 shrink-0"
+                  />
+                  <span>
+                    <span className="sr-only">
+                      {t(`summary.${item.key}`)}:{" "}
+                    </span>
+                    {item.text}
+                  </span>
                 </span>
-              </span>
-            ))}
+              );
+            })}
           </span>
         ) : null}
-        {/* Botón del CTA principal en pequeño; es un span porque la ficha entera ya es el enlace. */}
-        <span className="mt-5 flex">
-          <span
-            className={`${jobsSmallButton} dark:group-hover:bg-primary-dark/85 gap-2 px-4 py-2 group-hover:bg-cyan-800`}
-          >
-            {t("view")}
-            <ArrowUpRight
-              aria-hidden="true"
-              size={15}
-              strokeWidth={1.8}
-              className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
-            />
-          </span>
+      </span>
+      {/* Botón del CTA principal en pequeño; es un span porque la ficha entera ya es el enlace. */}
+      <span className="flex items-end pt-5">
+        <span
+          className={`${jobsSmallButton} dark:group-hover:bg-primary-dark/85 gap-2 px-4 py-2 group-hover:bg-cyan-800`}
+        >
+          {t("view")}
+          <ArrowUpRight
+            aria-hidden="true"
+            size={15}
+            strokeWidth={1.8}
+            className="transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none"
+          />
         </span>
       </span>
     </div>

@@ -29,7 +29,12 @@
     "emptyTitle": "Orain ez dago eskaintza irekirik.",
     "emptyBody": "Hurrengo prozesuetan kontuan har zaitzagun nahi baduzu, idatzi iezaguzu helbide honetara:",
     "unavailableTitle": "Ezin izan ditugu eskaintzak kargatu.",
-    "unavailableBody": "Saiatu berriro minutu batzuk barru, edo idatzi iezaguzu helbide honetara:"
+    "unavailableBody": "Saiatu berriro minutu batzuk barru, edo idatzi iezaguzu helbide honetara:",
+    "summary": {
+      "salary": "Soldata",
+      "modality": "Lan-modalitatea",
+      "experience": "Esperientzia"
+    }
   },
   "offer": {
     "back": "Itzuli eskaintzetara",
