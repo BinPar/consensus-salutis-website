@@ -324,6 +324,13 @@ export async function notifyDiscord(
     }),
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
+  if (!response.ok) {
+    /* El motivo que da Discord (sin la URL del webhook), para poder diagnosticarlo en los registros. */
+    const reason = await response.text().catch(() => "");
+    console.error(
+      `Discord webhook answered ${response.status}: ${reason.slice(0, 500)}`,
+    );
+  }
   return response.ok;
 }
 
