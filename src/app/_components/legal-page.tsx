@@ -27,8 +27,8 @@ export function LegalPage({
 
   return (
     <PageShell>
-      <main>
-        <ThemeSection>
+      <main className="flex flex-col">
+        <ThemeSection className="flex-1">
           <article className="mx-auto w-full max-w-4xl px-5 sm:px-8">
             <Eyebrow>{t("eyebrow")}</Eyebrow>
             <h1 className="font-display text-navy mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl dark:text-slate-50">

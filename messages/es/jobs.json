@@ -29,7 +29,12 @@
     "emptyTitle": "Ahora no hay ofertas abiertas.",
     "emptyBody": "Si quieres que te tengamos en cuenta para próximos procesos, escríbenos a",
     "unavailableTitle": "No hemos podido cargar las ofertas.",
-    "unavailableBody": "Vuelve a intentarlo en unos minutos o escríbenos a"
+    "unavailableBody": "Vuelve a intentarlo en unos minutos o escríbenos a",
+    "summary": {
+      "salary": "Salario",
+      "modality": "Modalidad",
+      "experience": "Experiencia"
+    }
   },
   "offer": {
     "back": "Volver a las ofertas",

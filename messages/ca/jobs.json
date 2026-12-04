@@ -29,7 +29,12 @@
     "emptyTitle": "Ara no hi ha ofertes obertes.",
     "emptyBody": "Si vols que et tinguem en compte per a propers processos, escriu-nos a",
     "unavailableTitle": "No hem pogut carregar les ofertes.",
-    "unavailableBody": "Torna-ho a provar d'aquí a uns minuts o escriu-nos a"
+    "unavailableBody": "Torna-ho a provar d'aquí a uns minuts o escriu-nos a",
+    "summary": {
+      "salary": "Salari",
+      "modality": "Modalitat",
+      "experience": "Experiència"
+    }
   },
   "offer": {
     "back": "Tornar a les ofertes",

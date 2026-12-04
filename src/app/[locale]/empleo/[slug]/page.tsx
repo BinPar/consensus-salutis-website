@@ -21,24 +21,15 @@ type OfferPageProps = {
   params: Promise<{ locale: string; slug: string }>;
 };
 
-/* Las ofertas salen de Directus: la página se rehace cada 5 minutos como mucho. */
-export const revalidate = 300;
-
-/* Una oferta publicada después del build se renderiza al pedirla. */
-export const dynamicParams = true;
-
 /*
-  Pares idioma + slug de todos los idiomas, como en el blog. Si Directus no
-  responde en el build no se prerenderiza ninguna, y cada oferta se genera en
-  su primera visita.
+  La página se pinta en cada visita, sin prerenderizar. El layout de `[locale]`
+  pone `dynamicParams = false`, y Next lo aplica a toda la ruta: una oferta
+  publicada después del build, un título cambiado o la URL antigua
+  `/empleo/<id>` darían 404 en vez de generarse. Las ofertas siguen saliendo de
+  la caché de datos (`readPublishedOffers`, 5 minutos), así que Directus no
+  recibe una petición por visita.
 */
-export async function generateStaticParams() {
-  const byLocale = await getJobOffersByLocale();
-
-  return Object.entries(byLocale).flatMap(([locale, offers]) =>
-    offers.map((offer) => ({ locale, slug: offer.slug })),
-  );
-}
+export const dynamic = "force-dynamic";
 
 async function findOffer(locale: Locale, slug: string) {
   const { offers } = await getJobOffers(locale);

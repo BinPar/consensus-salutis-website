@@ -14,8 +14,8 @@ export async function NotFoundContent() {
 
   return (
     <PageShell>
-      <main>
-        <ThemeSection className="min-h-[60vh]">
+      <main className="flex flex-col">
+        <ThemeSection className="min-h-[60vh] flex-1">
           <div className="mx-auto w-full max-w-4xl px-5 sm:px-8">
             <Eyebrow>{t("eyebrow")}</Eyebrow>
             <h1 className="font-display text-navy mt-5 text-4xl font-extrabold tracking-tight sm:text-5xl dark:text-slate-50">

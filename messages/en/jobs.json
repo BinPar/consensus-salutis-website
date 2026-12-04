@@ -29,7 +29,12 @@
     "emptyTitle": "There are no open positions right now.",
     "emptyBody": "If you'd like us to keep you in mind for future openings, write to",
     "unavailableTitle": "We couldn't load the open positions.",
-    "unavailableBody": "Try again in a few minutes or write to"
+    "unavailableBody": "Try again in a few minutes or write to",
+    "summary": {
+      "salary": "Salary",
+      "modality": "Work arrangement",
+      "experience": "Experience"
+    }
   },
   "offer": {
     "back": "Back to openings",

@@ -45,13 +45,19 @@ export function HomeFooterBand() {
   );
 }
 
+/**
+ * Cabecera, contenido y pie. Ocupa al menos la altura de la pantalla y el `main`
+ * de la página se estira con su fondo, para que en una página corta (un 404, por
+ * ejemplo) el pie quede abajo sin un hueco a media pantalla. En una página más
+ * alta que la pantalla no sobra sitio y nada cambia.
+ */
 export function PageShell({ children }: { children: ReactNode }) {
   return (
-    <>
+    <div className="flex min-h-screen flex-col">
       <SiteHeader />
-      {children}
+      <div className="flex flex-1 flex-col [&>main]:grow">{children}</div>
       <VerticalFooter />
-    </>
+    </div>
   );
 }
 
